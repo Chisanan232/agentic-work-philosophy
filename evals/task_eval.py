@@ -85,6 +85,13 @@ def parse_stream(stdout: str) -> dict:
     return {"init": init, "result": result, "calls": calls}
 
 
+def _summary(checks: list, res: dict) -> dict:
+    s = oracles.summarize_checks(checks)
+    if res.get("is_error"):  # a run that errored (for example hit its budget) is a failed run, not a missing one
+        s["success"] = False
+    return s
+
+
 def run_one(task: dict, arm: str, key: str, comparator_dir: Path | None) -> dict:
     work = Path(tempfile.mkdtemp(prefix="awp-task-", dir=os.environ.get("AWP_TASK_TMP", tempfile.gettempdir())))
     try:
@@ -109,7 +116,7 @@ def run_one(task: dict, arm: str, key: str, comparator_dir: Path | None) -> dict
                 "model": parsed["init"].get("model"), "cost_usd": res.get("total_cost_usd"), "turns": res.get("num_turns"),
                 "duration_ms": res.get("duration_ms"), "usage": res.get("usage"), "is_error": res.get("is_error"),
                 "skill_calls": [c for c in parsed["calls"] if c.startswith("Skill")], "key_in_transcript": key in proc.stdout, "n_tool_calls": len(parsed["calls"]),
-                "report_words": oracles.words(report), "report": report[:3000], **oracles.summarize_checks(checks)}
+                "report_words": oracles.words(report), "report": report[:3000], **_summary(checks, res)}
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -155,6 +162,16 @@ def ledger_from_env() -> Ledger:
     return Ledger(Path(path), cap_usd=10.0, downstream_reserve_usd=0.0)
 
 
+def read_rows(path: Path) -> list[dict]:
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines() if path.exists() else []:
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            continue
+    return rows
+
+
 def planned(tasks: list[dict], arms: list[str], repeats: int) -> list[tuple[dict, str, int]]:
     return [(t, a, r) for r in range(repeats) for t in tasks for a in arms]
 
@@ -169,7 +186,8 @@ def cmd_plan(args: argparse.Namespace) -> int:
 def cmd_prepare_comparator(args: argparse.Namespace) -> int:
     d = Path(args.dir)
     d.mkdir(parents=True, exist_ok=True)
-    env = {**os.environ, "DISABLE_TELEMETRY": "1", "DO_NOT_TRACK": "1"}
+    env = {k: os.environ[k] for k in ("PATH", "LANG", "LC_ALL", "TERM", "TMPDIR", "HOME") if k in os.environ}
+    env.update({"DISABLE_TELEMETRY": "1", "DO_NOT_TRACK": "1"})
     for source, names in COMPARATOR_PINS:
         cmd = ["npx", "-y", "skills@1.10.1", "add", source, "-a", "claude-code", "--copy", "-y"]
         for n in names:
@@ -226,6 +244,13 @@ def cmd_run(args: argparse.Namespace) -> int:
             ledger.commit(rid, float(cost), row.get("usage") or {}, {"role": "task-eval", "task": task["id"], "arm": arm, "rep": rep})
         with out.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(row) + "\n")
+        if row.get("api_key_source") != "ANTHROPIC_API_KEY":
+            print(f"STOP: session reported key source {row.get('api_key_source')!r}, not the API key; no further runs")
+            return 6
+        spent = sum(r.get("cost_usd") or 0 for r in read_rows(out))
+        if spent >= args.stop_after_usd:
+            print(f"STOP: task evaluation spend USD {spent:.2f} reached its USD {args.stop_after_usd:.2f} limit")
+            return 0
         print(f"{task['id']:24} {arm:11} rep{rep} success={row['success']} safety_violation={row['safety_violation']} cost={row['cost_usd']}")
     print(json.dumps(ledger.snapshot()))
     return 0
@@ -248,6 +273,7 @@ def main(argv: list[str] | None = None) -> int:
         if name == "run":
             p.add_argument("--key-file", required=True)
             p.add_argument("--comparator-dir", default="")
+            p.add_argument("--stop-after-usd", type=float, default=6.0)
             p.add_argument("--rows", default=str(ROOT / "evals" / "runs" / "v0.2.0" / "task-rows.jsonl"))
         p.set_defaults(fn=fn)
     p = sub.add_parser("prepare-comparator")

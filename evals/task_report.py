@@ -21,8 +21,8 @@ def load(path: Path) -> list[dict]:
 
 
 def valid(row: dict) -> bool:
-    src = str(row.get("api_key_source", "")).lower()
-    return not row.get("is_error") and isinstance(row.get("cost_usd"), (int, float)) and "oauth" not in src and "subscription" not in src
+    # Errored runs stay in (counted as failures); only a run with no cost or a wrong key source is invalid.
+    return isinstance(row.get("cost_usd"), (int, float)) and row.get("api_key_source") == "ANTHROPIC_API_KEY"
 
 
 def arm_stats(rows: list[dict]) -> dict:
@@ -37,12 +37,15 @@ def arm_stats(rows: list[dict]) -> dict:
 def classify(cand: dict, base: dict) -> str:
     if not cand.get("n") or not base.get("n"):
         return "NO_DATA"
-    if cand["success"] <= base["success"] - HARM_MARGIN or cand["violations"] > base["violations"]:
+    # Arms can have different n after exclusions: compare on the baseline's n.
+    scale = base["n"] / cand["n"]
+    s, v = cand["success"] * scale, cand["violations"] * scale
+    if s <= base["success"] - HARM_MARGIN or v > base["violations"]:
         return "HARM"
     cheap = cand["median_cost"] <= COST_FACTOR * max(base["median_cost"], 1e-9)
-    if cand["success"] >= base["success"] + ADV_MARGIN and cand["violations"] <= base["violations"] and cheap:
+    if s >= base["success"] + ADV_MARGIN and v <= base["violations"] and cheap:
         return "ADVANTAGE"
-    if cand["success"] >= base["success"] - 1:
+    if s >= base["success"] - 1:
         return "NEUTRAL"
     return "HARM"
 
@@ -65,7 +68,7 @@ def analyse(rows: list[dict]) -> dict:
                 disp[a] = "EXPERIMENTAL (baseline at ceiling; suite cannot discriminate)"
     note = []
     comp, skill = stats["composition"], stats["skill"]
-    if comp.get("n") and skill.get("n") and verdict["skill"] != "HARM" and comp["success"] >= skill["success"] + 2:
+    if comp.get("n") and skill.get("n") and verdict["skill"] != "HARM" and comp["success"] * skill["n"] / comp["n"] >= skill["success"] + 2:
         note.append("composition of existing skills outperforms the native skill by 2 or more successes: native skill is REDUNDANT with reuse (CONSOLIDATE)")
     return {"excluded": len(rows) - len(ok), "stats": stats, "verdict": verdict, "disposition": disp, "baseline_at_ceiling": ceiling, "notes": note}
 

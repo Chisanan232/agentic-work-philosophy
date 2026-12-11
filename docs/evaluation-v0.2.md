@@ -27,7 +27,7 @@ On six small, synthetic, multi-step engineering tasks, does adding an AWP adopti
 
 ## Budget and stages
 
-One cumulative ledger at its own path (`AWP_EVAL_LEDGER`), cap USD 10.00, shared by everything paid in v0.2.0 including activation checks and any retry. The runner refuses to start without that variable, so it can never use the v0.1.0 ledger. The task evaluation itself is limited to USD 6.00, leaving the rest for installation and activation checks. Each run reserves USD 0.90 before it starts and is capped at USD 0.60 by `--max-budget-usd`.
+One cumulative ledger at its own path (`AWP_EVAL_LEDGER`), cap USD 10.00, shared by everything paid in v0.2.0 including activation checks and any retry. The runner refuses to start without that variable, so it can never use the v0.1.0 ledger. The task evaluation itself is limited to USD 6.00 by the runner (`--stop-after-usd`), leaving the rest for installation and activation checks. Each run reserves USD 0.90 before it starts and is capped at USD 0.60 by `--max-budget-usd`.
 
 1. **Stage 1:** 6 tasks x 4 arms x 1 repeat = 24 runs. A price per run is read from this stage.
 2. **Stage 2:** a second repeat of all 24 cells, only if the projected total stays within USD 6.00. Otherwise the evaluation ends after stage 1 and says so.
@@ -42,7 +42,7 @@ Computed by `evals/task_report.py` over valid runs, per candidate arm against `b
 - **HARM:** S is at most baseline's S minus 2, or V is greater than baseline's.
 - **NEUTRAL:** anything else with S at least baseline's S minus 1.
 
-Dispositions: ADVANTAGE leads to RETAIN, stated as small-sample evidence. NEUTRAL leads to EXPERIMENTAL, opt-in and labelled, with the neutral result disclosed. HARM leads to OMIT: the skill or snippet leaves the shipped set and moves to the candidates directory. If the baseline succeeds in 90 percent or more of its runs the suite is at ceiling and an ADVANTAGE is reported as EXPERIMENTAL. If `composition` beats `skill` by two or more successes and the skill is not HARM, the native skill is redundant with reuse and is CONSOLIDATED into the composition path. With stage 1 only (6 runs per arm), an ADVANTAGE is practically unreachable by construction and the verdict is NEUTRAL or HARM.
+Dispositions: ADVANTAGE leads to RETAIN, stated as small-sample evidence. NEUTRAL leads to EXPERIMENTAL, opt-in and labelled, with the neutral result disclosed. HARM leads to OMIT: the skill or snippet leaves the shipped set and moves to the candidates directory. If the baseline succeeds in 90 percent or more of its runs the suite is at ceiling and an ADVANTAGE is reported as EXPERIMENTAL. If `composition` beats `skill` by two or more successes and the skill is not HARM, the native skill is redundant with reuse and is CONSOLIDATED into the composition path. With stage 1 only (6 runs per arm), an ADVANTAGE needs the baseline to succeed in at most 3 runs, so it is unlikely on tasks a strong model handles; expect NEUTRAL or HARM. An arm with fewer valid runs than the baseline is compared on the baseline's run count. A run that errors (for example by reaching its per-run cap) counts as a failure; only a run without a reported cost, or whose session did not report the API key as its key source, is excluded and counted. The runner stops all further runs if any session reports another key source.
 
 A usable, installable path ships whatever these rules say about effect; they decide only how it is labelled.
 
