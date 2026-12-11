@@ -1,14 +1,23 @@
 """Durable, concurrency-safe spend ledger with conservative pre-call admission.
 
-All money is integer micro-USD to avoid float drift. The ledger lives outside the
-repository (default ~/.awp-eval/ledger.json, mode 0600) so it survives restarts,
-sessions and agent handoffs. Admission is fail-closed: any doubt refuses the call.
+All money is integer micro-USD, rounded UP, so a reservation is never below the true
+worst case. The ledger lives outside the repository (default ~/.awp-eval/ledger.json)
+so it survives restarts, sessions and agent handoffs.
+
+Fail-closed rules:
+- The ledger is created only by an explicit init(); a missing, empty or corrupt state
+  file is a hard refusal, never a silent reset to zero spend.
+- Every update is written to a temp file, fsynced and atomically renamed, and the
+  previous state is kept as a .bak so a deleted state file is detected.
+- The lock is a separate lock file, so replacing the state file cannot break mutual exclusion.
 """
 from __future__ import annotations
 
 import fcntl
 import json
+import math
 import os
+import shutil
 import time
 import uuid
 from contextlib import contextmanager
@@ -20,11 +29,12 @@ DEFAULT_CAP_USD = 10.00
 
 
 class BudgetRefused(Exception):
-    """Raised when a call could push committed spend past the ceiling."""
+    """Raised when a call could push committed spend past the ceiling, or the ledger is unsafe."""
 
 
 def usd_to_micro(usd: float) -> int:
-    return int(round(usd * MICRO))
+    """Round up: a conservative reservation must never be below the real figure."""
+    return math.ceil(round(usd * MICRO, 6))
 
 
 def default_path() -> Path:
@@ -37,22 +47,53 @@ class Ledger:
         self.cap = usd_to_micro(cap_usd)
         self.downstream = usd_to_micro(downstream_reserve_usd)
 
+    @property
+    def _bak(self) -> Path:
+        return self.path.with_name(self.path.name + ".bak")
+
+    @property
+    def _lock(self) -> Path:
+        return self.path.with_name(self.path.name + ".lock")
+
+    def init(self) -> None:
+        """One-time creation. Refuses if any ledger state already exists."""
+        if self.path.exists() or self._bak.exists():
+            raise BudgetRefused("ledger already exists; refusing to re-initialize")
+        self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with self._locked(allow_create=True) as state:
+            state.update({"cap_micro": self.cap, "incurred_micro": 0, "reservations": {}, "entries": []})
+
     @contextmanager
-    def _locked(self) -> Iterator[dict]:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        fd = os.open(self.path, os.O_RDWR | os.O_CREAT, 0o600)
-        with os.fdopen(fd, "r+") as fh:
-            fcntl.flock(fh, fcntl.LOCK_EX)
-            raw = fh.read()
-            state = json.loads(raw) if raw.strip() else {"cap_micro": self.cap, "incurred_micro": 0, "reservations": {}, "entries": []}
-            if state["cap_micro"] != self.cap:
-                raise BudgetRefused("ledger cap differs from configured cap; refusing to reset or raise it silently")
+    def _locked(self, allow_create: bool = False) -> Iterator[dict]:
+        self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        lockfd = os.open(self._lock, os.O_RDWR | os.O_CREAT, 0o600)
+        try:
+            fcntl.flock(lockfd, fcntl.LOCK_EX)
+            if allow_create:
+                state: dict = {}
+            else:
+                if not self.path.exists():
+                    raise BudgetRefused("ledger state file missing" + (" but a backup exists" if self._bak.exists() else "; run init first"))
+                try:
+                    state = json.loads(self.path.read_text(encoding="utf-8"))
+                    for key in ("cap_micro", "incurred_micro", "reservations", "entries"):
+                        state[key]
+                except (ValueError, KeyError) as exc:
+                    raise BudgetRefused(f"ledger state unreadable or corrupt ({type(exc).__name__}); refusing to continue") from exc
+                if state["cap_micro"] != self.cap:
+                    raise BudgetRefused("ledger cap differs from configured cap; refusing to reset or raise it silently")
             yield state
-            fh.seek(0)
-            fh.truncate()
-            json.dump(state, fh, indent=1)
-            fh.flush()
-            os.fsync(fh.fileno())
+            tmp = self.path.with_name(self.path.name + ".tmp")
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w") as fh:
+                json.dump(state, fh, indent=1)
+                fh.flush()
+                os.fsync(fh.fileno())
+            if self.path.exists():
+                shutil.copy2(self.path, self._bak)  # previous state kept; the state file is never absent
+            os.replace(tmp, self.path)
+        finally:
+            os.close(lockfd)
 
     def snapshot(self) -> dict:
         with self._locked() as s:
@@ -75,21 +116,21 @@ class Ledger:
             s["reservations"][rid] = {"micro": worst, "label": label, "ts": time.time()}
             return rid
 
-    def commit(self, rid: str, actual_usd: float, usage: dict | None = None, meta: dict | None = None) -> None:
-        """Replace a reservation with the actual (estimated) cost. Never lowers below zero."""
+    def commit(self, rid: str, actual_usd: float, usage: dict | None = None, meta: dict | None = None) -> bool:
+        """Replace a reservation with the actual (estimated) cost. Returns True if it exceeded the reservation."""
         actual = usd_to_micro(actual_usd)
         with self._locked() as s:
             res = s["reservations"].pop(rid, None)
             if res is None:
                 raise BudgetRefused("unknown reservation")
-            if actual > res["micro"]:
-                # Cost exceeded the reserved worst case: record the true figure and flag it.
-                meta = {**(meta or {}), "overrun": True}
+            overrun = actual > res["micro"]
             s["incurred_micro"] += actual
-            s["entries"].append({"label": res["label"], "usd_estimated": actual / MICRO, "usage": usage or {}, "meta": meta or {}, "ts": time.time()})
+            s["entries"].append({"label": res["label"], "usd_estimated": actual / MICRO, "usage": usage or {},
+                                 "meta": {**(meta or {}), **({"overrun": True} if overrun else {})}, "ts": time.time()})
+            return overrun
 
     def hold_uncertain(self, rid: str) -> None:
-        """Keep the full reservation as spent when a request's outcome is unknown (timeout, lost response)."""
+        """Keep the full reservation as spent when a request's outcome or cost is unknown."""
         with self._locked() as s:
             res = s["reservations"].pop(rid, None)
             if res is not None:

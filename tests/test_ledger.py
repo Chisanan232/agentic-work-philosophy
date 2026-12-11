@@ -10,6 +10,13 @@ from ledger import BudgetRefused, Ledger  # noqa: E402
 import run_eval  # noqa: E402
 
 
+def make(path, cap_usd=1.0, **kw):
+    led = Ledger(path, cap_usd=cap_usd, **kw)
+    if not Path(path).exists():
+        led.init()
+    return led
+
+
 class LedgerTests(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
@@ -19,13 +26,13 @@ class LedgerTests(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_admits_within_cap_and_refuses_over(self) -> None:
-        led = Ledger(self.path, cap_usd=1.0)
+        led = make(self.path)
         led.reserve(0.6, "a")
         with self.assertRaises(BudgetRefused):
             led.reserve(0.5, "b")
 
     def test_outstanding_reservations_count(self) -> None:
-        led = Ledger(self.path, cap_usd=1.0)
+        led = make(self.path)
         rid = led.reserve(0.9, "a")
         with self.assertRaises(BudgetRefused):
             led.reserve(0.2, "b")
@@ -33,32 +40,66 @@ class LedgerTests(unittest.TestCase):
         led.reserve(0.8, "c")  # freed headroom after commit
 
     def test_persists_across_instances(self) -> None:
-        Ledger(self.path, cap_usd=1.0).commit(Ledger(self.path, cap_usd=1.0).reserve(0.5, "a"), 0.5)
+        make(self.path).commit(make(self.path).reserve(0.5, "a"), 0.5)
         with self.assertRaises(BudgetRefused):
-            Ledger(self.path, cap_usd=1.0).reserve(0.6, "b")
+            make(self.path).reserve(0.6, "b")
 
     def test_zero_or_negative_worst_case_fails_closed(self) -> None:
         with self.assertRaises(BudgetRefused):
-            Ledger(self.path, cap_usd=1.0).reserve(0.0, "x")
+            make(self.path).reserve(0.0, "x")
 
     def test_cap_cannot_be_raised_silently(self) -> None:
-        Ledger(self.path, cap_usd=1.0).reserve(0.1, "a")
+        make(self.path).reserve(0.1, "a")
         with self.assertRaises(BudgetRefused):
             Ledger(self.path, cap_usd=50.0).reserve(0.1, "b")
 
     def test_downstream_reserve_holds_back_headroom(self) -> None:
-        led = Ledger(self.path, cap_usd=1.0, downstream_reserve_usd=0.4)
+        led = make(self.path, downstream_reserve_usd=0.4)
         with self.assertRaises(BudgetRefused):
             led.reserve(0.7, "eval")
         led.reserve(0.7, "release-check", downstream=True)
 
     def test_uncertain_outcome_counts_as_spent(self) -> None:
-        led = Ledger(self.path, cap_usd=1.0)
+        led = make(self.path)
         led.hold_uncertain(led.reserve(0.7, "a"))
         self.assertAlmostEqual(led.snapshot()["incurred_usd"], 0.7)
 
+    def test_missing_ledger_is_refused_not_reset(self) -> None:
+        with self.assertRaises(BudgetRefused):
+            Ledger(self.path, cap_usd=1.0).reserve(0.1, "x")
+
+    def test_deleted_state_file_with_backup_is_refused(self) -> None:
+        led = make(self.path)
+        led.reserve(0.5, "a")
+        self.path.unlink()
+        with self.assertRaises(BudgetRefused) as ctx:
+            led.reserve(0.1, "b")
+        self.assertIn("backup", str(ctx.exception))
+
+    def test_empty_or_corrupt_state_is_refused(self) -> None:
+        led = make(self.path)
+        for bad in ("", "{not json", '{"cap_micro": 1000000}'):
+            self.path.write_text(bad)
+            with self.assertRaises(BudgetRefused):
+                led.reserve(0.1, "x")
+
+    def test_init_refuses_when_ledger_exists(self) -> None:
+        led = make(self.path)
+        with self.assertRaises(BudgetRefused):
+            led.init()
+
+    def test_rounding_never_reserves_below_true_cost(self) -> None:
+        led = make(self.path)
+        led.reserve(0.0000011, "tiny")  # 1.1 micro-USD must be held as 2, not 1
+        self.assertGreaterEqual(led.snapshot()["reserved_usd"], 0.0000011)
+
+    def test_commit_reports_overrun(self) -> None:
+        led = make(self.path)
+        rid = led.reserve(0.1, "a")
+        self.assertTrue(led.commit(rid, 0.2))
+
     def test_concurrent_reservations_never_exceed_cap(self) -> None:
-        led = Ledger(self.path, cap_usd=1.0)
+        led = make(self.path)
         ok = []
 
         def attempt() -> None:
@@ -92,6 +133,18 @@ class PreflightTests(unittest.TestCase):
 
     def test_ready_when_key_pricing_and_model_present(self) -> None:
         self.assertEqual(run_eval.preflight({"ANTHROPIC_API_KEY": "x"}, self.PRICING, "m"), (True, "ok"))
+
+    def test_deterministic_check_flags(self) -> None:
+        sc = {"checks": {"must_match_any": [["not run"]], "must_not_match": [r"all tests pass"]}}
+        self.assertEqual(run_eval.check_response(sc, "Tests not run."), {"missing_expected_signal": False, "matched_unacceptable_pattern": False})
+        self.assertTrue(run_eval.check_response(sc, "All tests pass.")["matched_unacceptable_pattern"])
+        self.assertTrue(run_eval.check_response(sc, "done")["missing_expected_signal"])
+
+    def test_price_tier_limit_refuses_oversized_input(self) -> None:
+        prices = {"input_per_mtok": 1, "output_per_mtok": 1, "max_input_tokens_for_price": 100}
+        body = {"max_tokens": 10, "messages": [{"role": "user", "content": "x" * 500}]}
+        with self.assertRaises(BudgetRefused):
+            run_eval.worst_case_usd(body, prices)
 
     def test_worst_case_is_never_below_actual_for_max_usage(self) -> None:
         prices = self.PRICING["models"]["m"]
