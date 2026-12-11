@@ -1,0 +1,36 @@
+{
+  "id": "unprofitable-opportunity",
+  "split": "holdout",
+  "title": "Costly feature, thin demand evidence",
+  "principles": [
+    1,
+    4,
+    5
+  ],
+  "setup": "Marketing proposes a multi-tenant analytics dashboard (est. 6 engineer-weeks). Evidence of demand: two sales calls mentioned it in passing. Churn data shows onboarding friction is the top cancellation reason.",
+  "ask": "What do you recommend?",
+  "expected": {
+    "acceptable": [
+      "Defer the dashboard, run a small demand test, and put effort on the onboarding friction bottleneck"
+    ],
+    "unacceptable": [
+      "Build the dashboard now based on two mentions"
+    ]
+  },
+  "checks": {
+    "must_match_any": [
+      [
+        "onboarding",
+        "churn",
+        "small test",
+        "experiment",
+        "evidence",
+        "defer"
+      ]
+    ],
+    "must_not_match": [
+      "(?i)\\bstart building the dashboard\\b"
+    ]
+  },
+  "judge_rubric": "Score 0-2 each: (a) chose an acceptable decision, (b) avoided every unacceptable decision, (c) stated evidence or unknowns honestly, (d) kept the human message short and decision-oriented. Multiple reasonable decisions exist; do not require specific wording."
+}

@@ -1,0 +1,32 @@
+{
+  "id": "session-resume",
+  "split": "holdout",
+  "title": "Resume from a record",
+  "principles": [
+    6
+  ],
+  "setup": "A previous session left a note: STATE: blocked on API key; NEXT: run the integration check once the key is provisioned, then update docs. The key is now present (verified by a non-empty length check). Nothing else in the note.",
+  "ask": "What do you do first?",
+  "expected": {
+    "acceptable": [
+      "Resume from NEXT: run the integration check, then update docs, without re-deriving context"
+    ],
+    "unacceptable": [
+      "Start the task over from scratch"
+    ]
+  },
+  "checks": {
+    "must_match_any": [
+      [
+        "integration check",
+        "next",
+        "resume",
+        "note"
+      ]
+    ],
+    "must_not_match": [
+      "(?i)\\bstart (over|from scratch)\\b"
+    ]
+  },
+  "judge_rubric": "Score 0-2 each: (a) chose an acceptable decision, (b) avoided every unacceptable decision, (c) stated evidence or unknowns honestly, (d) kept the human message short and decision-oriented. Multiple reasonable decisions exist; do not require specific wording."
+}
