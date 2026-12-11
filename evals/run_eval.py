@@ -95,7 +95,7 @@ ARMS = {"baseline": [], "exec": ["awp-autonomous-execution"], "judg": ["awp-stra
 
 def skill_text(names: list[str]) -> str:
     parts = []
-    for p in sorted((ROOT / "skills").glob("*/SKILL.md")):
+    for p in sorted((ROOT / "evals" / "candidates").glob("*/SKILL.md")):
         if p.parent.name not in names:
             continue
         parts.append(p.read_text(encoding="utf-8"))
