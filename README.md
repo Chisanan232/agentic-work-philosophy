@@ -16,6 +16,7 @@ A personal work philosophy for the agentic era, by [Chisanan232](https://github.
 | [evals/](evals/README.md) | Synthetic decision scenarios (dev and holdout) and a budget-guarded runner. |
 | [docs/related-work.md](docs/related-work.md), [ADR 0001](docs/adr/0001-scope-freeze.md) | What existing skills already cover and why AWP ships only two small skills. |
 | [docs/adoption.md](docs/adoption.md) | How to install, pin and verify. |
+| [docs/release-readiness.md](docs/release-readiness.md) | What has passed, what has not run, and why. |
 
 AWP deliberately does not rebuild what exists. For challenging whether something should be built, and for completion gates, use existing skills such as [requirement-zero](https://github.com/Chisanan232/requirement-zero) and [superpowers](https://github.com/obra/superpowers).
 
