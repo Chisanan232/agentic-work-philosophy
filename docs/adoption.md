@@ -6,7 +6,7 @@ Three different things are easy to confuse. Keep them separate.
 2. **Operational adoption.** Putting the principles where an agent will actually read them, such as the agent instruction file a project already has.
 3. **Verified behavior.** Evidence that the agent behaves differently as a result.
 
-AWP v0.1.0 provides the first. For the second it offers the manifesto as text to draw from; it ships no installable skill. For the third it reports, in [evaluation.md](evaluation.md), that the two candidate skills it tried showed no measurable benefit on its scenarios, so it makes no behavior claim.
+AWP v0.1.0 provides the first. For the second it offers the manifesto as text to draw from; it ships no installable skill. For the third it reports, in [evaluation.md](evaluation.md), that the two candidate skills it tried showed no benefit distinguishable from noise on its scenarios, so it makes no behavior claim.
 
 ## Operational adoption without a skill
 
@@ -21,7 +21,7 @@ AWP v0.1.0 provides the first. For the second it offers the manifesto as text to
 
 - In a fresh Claude Code 2.1.328 session they were listed after installation, invoked for a matching prompt, not invoked for an unrelated prompt, and gone after removal. See [evaluation.md](evaluation.md).
 - The Codex locations follow the conventions of that tool and the Agent Skills specification and were not tested in a Codex session.
-- On the evaluation scenarios they did not measurably improve decisions with the model tested, and they add input tokens to every call. Measure in your own setting before relying on them.
+- On the evaluation scenarios they did not improve decisions beyond noise with the model tested, and they add input tokens to every call. Measure in your own setting before relying on them.
 
 ## Verify
 
