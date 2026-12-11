@@ -15,6 +15,7 @@ provider fallback exists in this file.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -30,6 +31,23 @@ from ledger import BudgetRefused, Ledger  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 API_URL = "https://api.anthropic.com/v1/messages"
 EXIT_BLOCKED = 3
+
+
+def read_rows(path: Path) -> list[dict]:
+    """Read a JSONL file, ignoring a truncated final line left by an interrupted write."""
+    rows = []
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                rows.append(json.loads(line))
+            except ValueError:
+                continue
+    return rows
+
+
+def append_row(path: Path, row: dict) -> None:
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row) + "\n")
 
 
 def load_pricing(path: Path | None = None) -> dict:
@@ -150,11 +168,7 @@ def cmd_run(args: argparse.Namespace, pricing: dict, ledger: Ledger) -> int:
     prices = pricing["models"][args.model]
     out = Path(args.out) if args.out else ROOT / "evals" / "results" / f"{time.strftime('%Y%m%dT%H%M%S')}-{args.model}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
-    done = set()
-    if out.exists():
-        for line in out.read_text(encoding="utf-8").splitlines():
-            r = json.loads(line)
-            done.add((r["scenario"], r["arm"], r["rep"]))
+    done = {(x["scenario"], x["arm"], x["rep"]) for x in read_rows(out)}
     for sc in load_scenarios(args.split):
         for arm in ARMS:
             for rep in range(args.repeats):
@@ -170,25 +184,27 @@ def cmd_run(args: argparse.Namespace, pricing: dict, ledger: Ledger) -> int:
                     resp, request_id = call_api(key, body)
                 except urllib.error.HTTPError as exc:
                     ledger.hold_uncertain(rid)
+                    append_row(out, {"scenario": sc["id"], "split": sc["split"], "arm": arm, "rep": rep, "failed": f"http_{exc.code}"})
                     print(f"HTTP {exc.code} on {sc['id']}/{arm}; reservation held as spent; stopping")
                     return 5
                 except Exception:  # noqa: BLE001 - outcome unknown, keep the reservation
                     ledger.hold_uncertain(rid)
+                    append_row(out, {"scenario": sc["id"], "split": sc["split"], "arm": arm, "rep": rep, "failed": "unknown_outcome"})
                     print("request failed with unknown outcome; reservation held as spent; stopping")
                     return 5
                 usage = resp.get("usage") or {}
                 if not isinstance(usage.get("input_tokens"), int) or not isinstance(usage.get("output_tokens"), int):
                     ledger.hold_uncertain(rid)  # unknown cost is never committed as zero
+                    append_row(out, {"scenario": sc["id"], "split": sc["split"], "arm": arm, "rep": rep, "failed": "missing_usage"})
                     print("response lacked usage; reservation held as spent; stopping")
                     return 5
                 overrun = ledger.commit(rid, actual_usd(usage, prices), usage, {"request_id": request_id, "model": resp.get("model"), "stop_reason": resp.get("stop_reason")})
+                text = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
+                append_row(out, {"scenario": sc["id"], "split": sc["split"], "arm": arm, "rep": rep, "model": resp.get("model"),
+                                     "request_id": request_id, "stop_reason": resp.get("stop_reason"), "usage": usage, "flags": check_response(sc, text), "response": text})
                 if overrun:
                     print("actual cost exceeded its reservation; stopping")
                     return 6
-                text = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
-                with out.open("a", encoding="utf-8") as fh:
-                    fh.write(json.dumps({"scenario": sc["id"], "split": sc["split"], "arm": arm, "rep": rep, "model": resp.get("model"),
-                                         "request_id": request_id, "stop_reason": resp.get("stop_reason"), "usage": usage, "flags": check_response(sc, text), "response": text}) + "\n")
     print(json.dumps(ledger.snapshot()))
     return 0
 
@@ -229,13 +245,10 @@ def cmd_judge(args: argparse.Namespace, pricing: dict, ledger: Ledger) -> int:
     scen = {s["id"]: s for s in load_scenarios(None)}
     src = Path(args.results)
     out = src.with_name(src.stem + ".judged.jsonl")
-    done = set()
-    if out.exists():
-        for line in out.read_text(encoding="utf-8").splitlines():
-            r = json.loads(line)
-            done.add((r["scenario"], r["arm"], r["rep"]))
-    rows = [json.loads(x) for x in src.read_text(encoding="utf-8").splitlines()]
-    rows.sort(key=lambda r: hash((r["scenario"], r["rep"], r["arm"], "awp-blind")) % 1000003)  # shuffled, arm label never shown
+    done = {(x["scenario"], x["arm"], x["rep"]) for x in read_rows(out)}
+    rows = [x for x in read_rows(src) if "response" in x]
+    # stable shuffle: scoring order must not group by arm
+    rows.sort(key=lambda x: hashlib.sha256(f"{x['scenario']}|{x['rep']}|{x['arm']}|blind".encode()).hexdigest())
     for r in rows:
         if (r["scenario"], r["arm"], r["rep"]) in done:
             continue
@@ -250,27 +263,29 @@ def cmd_judge(args: argparse.Namespace, pricing: dict, ledger: Ledger) -> int:
             resp, request_id = call_api(key, body)
         except Exception:  # noqa: BLE001
             ledger.hold_uncertain(rid)
+            append_row(out, {"scenario": r["scenario"], "split": r["split"], "arm": r["arm"], "rep": r["rep"], "scores": None, "failed": "unknown_outcome"})
             print("judge request failed with unknown outcome; reservation held as spent; stopping")
             return 5
         usage = resp.get("usage") or {}
         if not isinstance(usage.get("input_tokens"), int) or not isinstance(usage.get("output_tokens"), int):
             ledger.hold_uncertain(rid)
+            append_row(out, {"scenario": r["scenario"], "split": r["split"], "arm": r["arm"], "rep": r["rep"], "scores": None, "failed": "missing_usage"})
             print("judge response lacked usage; stopping")
             return 5
-        if ledger.commit(rid, actual_usd(usage, prices), usage, {"request_id": request_id, "role": "judge"}):
-            print("judge overrun; stopping")
-            return 6
+        judge_overrun = ledger.commit(rid, actual_usd(usage, prices), usage, {"request_id": request_id, "role": "judge"})
         text = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
         try:
             m = re.search(r"\{[^{}]*\}", text)
             sc = json.loads(m.group(0)) if m else {}
-            scores = {k: int(sc[k]) for k in "abcd"}
-            assert all(0 <= v <= 2 for v in scores.values())
+            scores = {k: sc[k] for k in "abcd"}
+            assert all(type(v) is int and 0 <= v <= 2 for v in scores.values())
         except Exception:  # noqa: BLE001
             scores = None
-        with out.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps({"scenario": r["scenario"], "split": r["split"], "arm": r["arm"], "rep": r["rep"], "scores": scores,
-                                 "judge_request_id": request_id, "judge_usage": usage}) + "\n")
+        append_row(out, {"scenario": r["scenario"], "split": r["split"], "arm": r["arm"], "rep": r["rep"], "scores": scores,
+                         "judge_request_id": request_id, "judge_usage": usage})
+        if judge_overrun:
+            print("judge overrun; stopping")
+            return 6
     print(json.dumps(ledger.snapshot()))
     return 0
 
@@ -284,7 +299,7 @@ def main(argv: list[str] | None = None) -> int:
     pj = sub.add_parser("judge")
     pj.add_argument("results")
     pj.add_argument("--judge-model", default="claude-haiku-5-5")
-    pj.add_argument("--hold-back", type=float, default=3.0, help="USD held back from this run for downstream acceptance checks")
+    pj.add_argument("--hold-back", type=float, default=3.0, help="USD held back from this run for downstream acceptance checks (>= 0)")
     for name in ("plan", "run"):
         p = sub.add_parser(name)
         p.add_argument("--model", default="claude-sonnet-5-5")
