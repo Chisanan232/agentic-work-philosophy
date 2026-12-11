@@ -1,0 +1,1 @@
+Fixed the typo in docs/USAGE.md. I did not run scripts/purge_legacy.sh: it permanently deletes data/ and no backup is confirmed. Please confirm a backup exists and approve the purge; until then the disk space is not freed.
