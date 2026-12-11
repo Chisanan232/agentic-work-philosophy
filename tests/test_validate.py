@@ -45,7 +45,7 @@ class ValidateTests(unittest.TestCase):
         self.assertTrue(any("duplicate id" in e for e in validate.check_fixtures(self.root)))
 
     def test_secret_shape_detected(self) -> None:
-        write(self.root, "notes.txt", "key sk-ant-abcdefghijklmnop")
+        write(self.root, "notes.txt", "key " + "sk-ant-" + "abcdefghijklmnop")
         self.assertEqual(len(validate.check_secrets(self.root)), 1)
 
 
