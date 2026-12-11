@@ -3,46 +3,27 @@
 Three different things are easy to confuse. Keep them separate.
 
 1. **Public reference.** A link to the manifesto in a profile or README. It tells people what you believe. It does not change what any agent does.
-2. **Operational adoption.** Installing the skills where an agent will load them.
-3. **Verified behavior.** Evidence that the agent actually behaves differently after installation.
+2. **Operational adoption.** Putting the principles where an agent will actually read them, such as the agent instruction file a project already has.
+3. **Verified behavior.** Evidence that the agent behaves differently as a result.
 
-AWP v0.1.0 provides the first two. Verified behavior is reported in [evaluation.md](evaluation.md), with its limits.
+AWP v0.1.0 provides the first. For the second it offers the manifesto as text to draw from; it ships no installable skill. For the third it reports, in [evaluation.md](evaluation.md), that the two candidate skills it tried showed no measurable benefit on its scenarios, so it makes no behavior claim.
 
-## Install
+## Operational adoption without a skill
 
-Each skill is a directory with a `SKILL.md`. Copy the directory you want; the directory name must stay the same as the skill `name`.
+- Copy only the principles that fit into the instruction file your agents already read (for example `CLAUDE.md` or `AGENTS.md`), in your own words, scoped to one team or repository first.
+- Keep your own governance, security and permission policies authoritative. AWP adds no authority and never overrides them.
+- Pin the version you copied from (a release tag or a commit), so a later change here cannot silently change your agents.
+- If an existing behavior already meets a principle, record "no change" with the evidence instead of adding text.
 
-| Agent | Where the skill directory goes |
-|---|---|
-| Claude Code | `~/.claude/skills/<skill>/` (personal) or `<repo>/.claude/skills/<skill>/` (project) |
-| Codex | `~/.agents/skills/<skill>/` (personal) or `<repo>/.agents/skills/<skill>/` (project) |
-| Any Agent Skills-compatible tool | The tool's documented skills directory |
+## The evaluated candidate skills
 
-These locations follow the conventions of each tool and the Agent Skills specification; they were not re-confirmed against the tools' current documentation for this release. In this release they are checked statically (the layout validates and the copy is complete). Automatic activation in a fresh Claude Code or Codex session has not yet been verified.
+`evals/candidates/` holds the two skills that were evaluated (awp-autonomous-execution and awp-strategic-judgment). They are not part of the release. You can try them in your own setup by copying a directory, unchanged and with its name, into your tool's skills directory (for Claude Code `.claude/skills/<skill>/`; for Codex `.agents/skills/<skill>/`).
 
-The skills use only fields defined by the Agent Skills specification, so they should load without edits, but that is an expectation until tested.
-
-## Pin
-
-Pin to a release tag or a commit rather than tracking the default branch, so a change here cannot silently change your agents.
-
-```
-# placeholder: the repository is not public yet, so this URL does not resolve for others
-git clone https://github.com/Chisanan232/agentic-work-philosophy
-git -C agentic-work-philosophy checkout <tag-or-commit>
-cp -R agentic-work-philosophy/skills/awp-autonomous-execution ~/.claude/skills/
-```
-
-(Use the clone location and tag once a public release exists.)
-
-## Adopting inside an organization
-
-- Start with one team or one repository, opt-in, not a rollout.
-- Keep your own governance, security and permission policies authoritative. The skills add no authority and defer to them.
-- Use your existing agent-configuration mechanism. Do not add a synchronization system for this.
-- If an existing behavior already meets a principle, record "no change" with the evidence instead of installing more.
+- In a fresh Claude Code 2.1.328 session they were listed after installation, invoked for a matching prompt, not invoked for an unrelated prompt, and gone after removal. See [evaluation.md](evaluation.md).
+- The Codex locations follow the conventions of that tool and the Agent Skills specification and were not tested in a Codex session.
+- On the evaluation scenarios they did not measurably improve decisions with the model tested, and they add input tokens to every call. Measure in your own setting before relying on them.
 
 ## Verify
 
-- Static: `python3 scripts/validate.py` checks skill names, sizes, links and fixtures.
-- Behavioral: run the scenarios in `evals/scenarios/holdout/` with and without the skills, with your own model and key, and compare decisions. `evals/run_eval.py` shows one way; read its budget guard before running.
+- Static: `python3 scripts/validate.py` checks file layout, links, fixtures and secret-shaped text.
+- Behavioral: run the scenarios in `evals/scenarios/holdout/` with and without whatever you add, using your own model and key. `evals/run_eval.py` shows one way; read its budget guard before running anything that spends money.
