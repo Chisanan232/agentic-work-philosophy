@@ -6,7 +6,7 @@ AWP is a personal work philosophy by [Chisanan232](https://github.com/Chisanan23
 
 ## The idea
 
-Strong engineering expertise does not mean maximizing every quality dimension everywhere. It means knowing quickly, in context, where effort pays and where it does not. AI lowers the cost of producing work. It does not lower the cost of validating it, maintaining it, paying attention to it, or building the wrong thing. An agent can finish something unnecessary very fast.
+Strong engineering expertise does not mean maximizing every quality dimension everywhere. It means knowing quickly, in context, where effort pays and where it does not. AI lowers the cost of producing work. It does not lower the cost of validating it, maintaining it, paying attention to it, or building the wrong thing by the same amount. An agent can finish something unnecessary very fast.
 
 So the person's job is to decide what matters and own the outcome. The agent's job is to execute within granted authority, verify, and keep the record. Neither replaces the other.
 
@@ -74,7 +74,7 @@ Each principle is stable. How you apply it depends on context.
 ### 8. Human-agent information separation
 
 **What.** Give people the outcome, cost, material risk, and the decision needed. Keep technical detail accessible and auditable for agents and for anyone who needs to dig in.
-**Why.** Human attention is the scarcest resource in an agent-heavy workflow.
+**Why.** Human attention is a scarce resource in an agent-heavy workflow, and the author's experience is that it is often the scarcest.
 **Tradeoff.** A summary must not hide facts. The detail has to be one link away and honest.
 **Example.** "Shipped; one limitation: no Windows support. Needs your call on whether that blocks release." The test logs stay in the PR.
 
@@ -104,9 +104,9 @@ Each principle is stable. How you apply it depends on context.
 ## Using AWP
 
 - **As reading.** The principles stand alone.
-- **As skills.** See `skills/` for agent-facing skills. They are optional, and for most principles existing open-source skills already cover the behavior; see [docs/related-work.md](docs/related-work.md).
+- **As skills.** See `skills/` for agent-facing skills. They are optional. Some principles are already covered by existing open-source skills and AWP points to those instead of rebuilding them; see [docs/related-work.md](docs/related-work.md).
 - **Pinned adoption.** If you adopt AWP in an organization, pin a release or commit. A link to this file is a reference for people. It does not change what an agent does.
 
 ## Status and limits
 
-Version 0.1.0 is early. The evidence for its effect is limited and is reported in `docs/evaluation.md`, with its limitations. AWP comes from the author's practice, not from a measured general study.
+Version 0.1.0 is early. The effect of the skills has not been established; the evaluation protocol and any results, with their limitations, will be in `docs/evaluation.md`. AWP comes from the author's practice, not from a measured general study.
