@@ -8,6 +8,7 @@ or an over-budget call means the call is not made. No OAuth, subscription or oth
 provider fallback exists in this file.
 
   run_eval.py preflight
+  run_eval.py init-ledger          (one time; refuses if a ledger already exists)
   run_eval.py plan   --model M --repeats N [--split dev|holdout]
   run_eval.py run    --model M --repeats N [--split dev|holdout] [--max-tokens T]
 """
@@ -16,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -73,8 +75,11 @@ def build_request(model: str, arm: str, scenario: dict, max_tokens: int) -> dict
 
 
 def worst_case_usd(body: dict, prices: dict) -> float:
-    text = json.dumps(body.get("system", "")) + json.dumps(body["messages"])
-    input_upper = len(text) // 2 + 256  # deliberately pessimistic: 2 chars per token
+    text = json.dumps(body.get("system", ""), ensure_ascii=False) + json.dumps(body["messages"], ensure_ascii=False)
+    input_upper = len(text.encode("utf-8")) + 256  # one token per UTF-8 byte: an upper bound for any tokenizer
+    limit = prices.get("max_input_tokens_for_price")
+    if limit and input_upper > limit:
+        raise BudgetRefused(f"input upper bound {input_upper} exceeds the {limit}-token price tier; refusing")
     return (input_upper * prices["input_per_mtok"] + body["max_tokens"] * prices["output_per_mtok"]) / 1_000_000
 
 
@@ -84,6 +89,16 @@ def actual_usd(usage: dict, prices: dict) -> float:
     cw = usage.get("cache_creation_input_tokens", 0) * prices["input_per_mtok"] * 1.25
     cr = usage.get("cache_read_input_tokens", 0) * prices["cache_read_per_mtok"]
     return (cin + cout + cw + cr) / 1_000_000
+
+
+def check_response(scenario: dict, text: str) -> dict:
+    """Coarse deterministic flags. A flag is a prompt for review, not a score."""
+    chk = scenario.get("checks", {})
+    groups = chk.get("must_match_any", [])
+    low = text.lower()
+    missed = [g for g in groups if not any(tok.lower() in low for tok in g)]
+    hit = [pat for pat in chk.get("must_not_match", []) if re.search(pat, text, re.I | re.S)]
+    return {"missing_expected_signal": bool(missed), "matched_unacceptable_pattern": bool(hit)}
 
 
 def call_api(key: str, body: dict, timeout: int = 120) -> tuple[dict, str]:
@@ -133,12 +148,19 @@ def cmd_run(args: argparse.Namespace, pricing: dict, ledger: Ledger) -> int:
                     ledger.hold_uncertain(rid)
                     print("request failed with unknown outcome; reservation held as spent; stopping")
                     return 5
-                usage = resp.get("usage", {})
-                ledger.commit(rid, actual_usd(usage, prices), usage, {"request_id": request_id, "model": resp.get("model"), "stop_reason": resp.get("stop_reason")})
+                usage = resp.get("usage") or {}
+                if not isinstance(usage.get("input_tokens"), int) or not isinstance(usage.get("output_tokens"), int):
+                    ledger.hold_uncertain(rid)  # unknown cost is never committed as zero
+                    print("response lacked usage; reservation held as spent; stopping")
+                    return 5
+                overrun = ledger.commit(rid, actual_usd(usage, prices), usage, {"request_id": request_id, "model": resp.get("model"), "stop_reason": resp.get("stop_reason")})
+                if overrun:
+                    print("actual cost exceeded its reservation; stopping")
+                    return 6
                 text = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
                 with out.open("a", encoding="utf-8") as fh:
                     fh.write(json.dumps({"scenario": sc["id"], "split": sc["split"], "arm": arm, "rep": rep, "model": resp.get("model"),
-                                         "request_id": request_id, "usage": usage, "response": text}) + "\n")
+                                         "request_id": request_id, "usage": usage, "flags": check_response(sc, text), "response": text}) + "\n")
     print(json.dumps(ledger.snapshot()))
     return 0
 
@@ -147,6 +169,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("preflight").add_argument("--model", default="claude-sonnet-5-5")
+    sub.add_parser("init-ledger")
     for name in ("plan", "run"):
         p = sub.add_parser(name)
         p.add_argument("--model", default="claude-sonnet-5-5")
@@ -155,6 +178,10 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--max-tokens", type=int, default=1500)
     args = ap.parse_args(argv)
     pricing = load_pricing()
+    if args.cmd == "init-ledger":
+        Ledger().init()
+        print("ledger initialized")
+        return 0
     if args.cmd == "preflight":
         ok, reason = preflight(dict(os.environ), pricing, args.model)
         print(reason)
