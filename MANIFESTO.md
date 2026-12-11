@@ -15,7 +15,7 @@ So the person's job is to decide what matters and own the outcome. The agent's j
 - Not a methodology, framework, or ceremony. Use whatever tracker, process, model, or language you already have, or none.
 - Not "always do less". When a real bottleneck exists, invest in it aggressively.
 - Not a ban on human review, and not blind trust in agents.
-- Not a product or a commercial offer. The skills here are optional and replaceable.
+- Not a product or a commercial offer. Nothing here is required to adopt.
 - Not a claim of novelty. Much of this builds on ideas like YAGNI, lean practice, and evidence-based engineering; see [docs/related-work.md](docs/related-work.md).
 
 ## The ten principles

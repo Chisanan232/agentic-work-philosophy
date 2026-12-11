@@ -4,7 +4,7 @@
 
 A personal work philosophy for the agentic era, by [Chisanan232](https://github.com/Chisanan232). Coding agents make producing work cheap. They do not make validating it, maintaining it, or choosing the right thing cheap. AWP is about spending effort and human attention where they change the outcome.
 
-**Status: v0.1.0, first release.** v0.1.0 is the manifesto plus evidence. Two candidate agent skills were evaluated and, by a rule written beforehand, were left out of the release because they showed no benefit distinguishable from noise; see [docs/evaluation.md](docs/evaluation.md).
+**Status: v0.1.0.** v0.1.0 is the manifesto plus evidence. Two candidate agent skills were evaluated and, by a rule written beforehand, were left out of the release because they showed no benefit distinguishable from noise; see [docs/evaluation.md](docs/evaluation.md).
 
 ## What is here
 
