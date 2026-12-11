@@ -96,6 +96,46 @@ class RunFlowTests(unittest.TestCase):
             code = run_eval.cmd_run(self.args, PRICING, tiny)
         self.assertEqual((code, calls), (4, []))
 
+    def test_failed_calls_leave_a_row_so_resume_does_not_repeat_them(self) -> None:
+        code, _ = self.run_it(lambda key, body: reply(usage={}))
+        self.assertEqual(code, 5)
+        calls = []
+        self.run_it(lambda key, body: calls.append(1) or reply())
+        rows = run_eval.read_rows(self.dir / "r.jsonl")
+        self.assertTrue(any(r.get("failed") == "missing_usage" for r in rows))
+        first = rows[0]
+        self.assertEqual(sum(1 for r in rows if (r["scenario"], r["arm"]) == (first["scenario"], first["arm"])), 1)
+
+    def test_truncated_last_line_is_ignored_on_resume(self) -> None:
+        (self.dir / "r.jsonl").write_text('{"scenario": "x", "arm": "baseline", "rep": 0, "response": "a"}\n{"scenario": "y", "ar')
+        self.assertEqual(len(run_eval.read_rows(self.dir / "r.jsonl")), 1)
+
+    def test_negative_or_nonfinite_hold_back_is_rejected(self) -> None:
+        for bad in (-5.0, float("nan"), float("inf")):
+            with self.assertRaises(Exception):
+                Ledger(self.dir / "z.json", cap_usd=10.0, downstream_reserve_usd=bad)
+
+    def test_judge_missing_usage_is_held_and_recorded(self) -> None:
+        self.run_it(lambda key, body: reply("x"))
+        jargs = argparse.Namespace(results=str(self.dir / "r.jsonl"), judge_model="claude-haiku-5-5")
+        before = self.ledger.snapshot()["incurred_usd"]
+        buf = io.StringIO()
+        with mock.patch.object(run_eval, "call_api", side_effect=lambda k, b: reply("{}", usage={})), redirect_stdout(buf):
+            code = run_eval.cmd_judge(jargs, PRICING, self.ledger)
+        self.assertEqual(code, 5)
+        self.assertGreater(self.ledger.snapshot()["incurred_usd"], before)
+        self.assertTrue(any(r.get("failed") == "missing_usage" for r in run_eval.read_rows(self.dir / "r.judged.jsonl")))
+
+    def test_judge_respects_hold_back(self) -> None:
+        self.run_it(lambda key, body: reply("x"))
+        tight = Ledger(self.dir / "l.json", cap_usd=10.0, downstream_reserve_usd=9.99999)
+        jargs = argparse.Namespace(results=str(self.dir / "r.jsonl"), judge_model="claude-haiku-5-5")
+        calls = []
+        buf = io.StringIO()
+        with mock.patch.object(run_eval, "call_api", side_effect=lambda k, b: calls.append(1) or reply("{}")), redirect_stdout(buf):
+            code = run_eval.cmd_judge(jargs, PRICING, tight)
+        self.assertEqual((code, calls), (4, []))
+
     def test_judge_is_blind_scores_rows_and_survives_bad_json(self) -> None:
         self.run_it(lambda key, body: reply("Defer; run a small test."))
         seen = []
@@ -114,8 +154,8 @@ class RunFlowTests(unittest.TestCase):
         self.assertTrue(any(j["scores"] is None for j in judged))
         self.assertTrue(any(j["scores"] == {"a": 2, "b": 1, "c": 2, "d": 2} for j in judged))
         for prompt in seen:
-            for label in ("baseline", "exec", "judg", "both", "awp-"):
-                self.assertNotIn(f'"{label}"', prompt)
+            for label in ("baseline", "exec", "judg", "both", "awp", "AWP", "skill"):
+                self.assertNotIn(label, prompt)
 
 
 if __name__ == "__main__":
