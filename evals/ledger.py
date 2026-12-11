@@ -44,6 +44,8 @@ def default_path() -> Path:
 class Ledger:
     def __init__(self, path: Path | None = None, cap_usd: float = DEFAULT_CAP_USD, downstream_reserve_usd: float = 0.0):
         self.path = Path(path) if path else default_path()
+        if not (math.isfinite(cap_usd) and cap_usd >= 0 and math.isfinite(downstream_reserve_usd) and downstream_reserve_usd >= 0):
+            raise BudgetRefused("cap and downstream reserve must be finite and non-negative")
         self.cap = usd_to_micro(cap_usd)
         self.downstream = usd_to_micro(downstream_reserve_usd)
 
