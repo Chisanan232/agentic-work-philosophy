@@ -14,12 +14,16 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import validate  # noqa: E402
 
 TARGETS = {"claude-code": ".claude/skills", "codex": ".agents/skills"}
+EXPECTED_SKILLS = {"awp-autonomous-execution", "awp-strategic-judgment"}
 
 
 class InstallSmokeTests(unittest.TestCase):
     def test_every_skill_installs_and_validates_in_each_documented_location(self) -> None:
-        skills = sorted(p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").is_file())
-        self.assertTrue(skills, "no skills found")
+        dirs = sorted(p for p in (ROOT / "skills").iterdir() if p.is_dir())
+        self.assertEqual({p.name for p in dirs}, EXPECTED_SKILLS, "skill set changed: update EXPECTED_SKILLS deliberately")
+        for p in dirs:
+            self.assertTrue((p / "SKILL.md").is_file(), f"{p.name} has no SKILL.md")
+        skills = dirs
         for tool, rel in TARGETS.items():
             with tempfile.TemporaryDirectory() as tmp:
                 dest = Path(tmp) / rel
