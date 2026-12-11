@@ -18,7 +18,7 @@ The capability ideas behind AWP are: strategic judgment, subtraction and open-so
 - **NO new runtime**: no installer, CLI, registry or config manager. The existing installer and plain directories suffice.
 - **DEFERRED**: "Let the Evidence Speak" and "Signal-First" were not found publicly. Owner: the author. Trigger: a public link.
 
-Retention of the experimental skill is decided by the preregistered protocol in [evaluation-v0.2.md](evaluation-v0.2.md), not by this ADR.
+Retention of the experimental skill is decided by a preregistered evaluation protocol written before any result is read, not by this ADR.
 
 ## Consequences
 
