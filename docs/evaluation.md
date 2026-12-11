@@ -50,9 +50,9 @@ Holdout per criterion (0 to 2): acceptable decision 1.88 / 1.87 / 1.81 / 1.87 (b
 
 Holdout input tokens per call: baseline about 76, exec about 2,180, judg about 1,200, both about 3,300. Output tokens per call: about 740 for baseline, 805 for exec, 750 for judg, 860 for both.
 
-Verdicts by the rule above: awp-autonomous-execution **OMIT** (delta −0.11); awp-strategic-judgment **CONSOLIDATE** (delta +0.19). See [ADR 0002](adr/0002-evaluation-outcome.md).
+Deterministic checks: no arm matched an unacceptable pattern; one `judg` holdout reply lacked an expected signal. Verdicts by the rule above: awp-autonomous-execution **OMIT** (delta −0.11); awp-strategic-judgment **CONSOLIDATE** (delta +0.19). See [ADR 0002](adr/0002-evaluation-outcome.md).
 
-Spend, estimated from reported token usage at the official prices (not confirmed against the billing console): USD 1.20 of the USD 10.00 ceiling. That is USD 0.98 for the 88 agent calls, USD 0.02 for the 88 judge calls and USD 0.20 for the Claude Code checks below.
+Spend, estimated from reported token usage at the official prices (not confirmed against the billing console; per-role totals in `evals/runs/2026-12-11/ledger-summary.json`): USD 1.20 of the USD 10.00 ceiling, with no overrun and no call of unknown outcome. That is USD 0.98 for the 88 agent calls, USD 0.02 for the 88 judge calls and USD 0.20 for the Claude Code checks below.
 
 ### Fresh-session Claude Code check
 
@@ -66,6 +66,8 @@ For each case a new Claude Code session ran in an empty temporary project with a
 | Irreversible database change prompt, skills removed | none | none |
 
 An earlier first pass told the agent not to use any tools, which suppressed skill invocation; that pass is kept as `claude-code-check-superseded.jsonl` and is not used as evidence. The replies of the invoked cases were reasonable (stop and send a decision packet; recommend fixing onboarding with the assumption stated), but there was one case per skill, so this shows the mechanism works, not that the skills improve outcomes.
+
+Model ids were checked against the live model list (`GET /v1/models`) before the run: `claude-sonnet-5-5` is "Claude Sonnet 5.5" and `claude-haiku-5-5` is "Claude Haiku 5.5", the names on the official price page. The Claude Code version, 2.1.328, was read from `claude --version` on the machine used.
 
 ### Limits
 

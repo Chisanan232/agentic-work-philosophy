@@ -14,7 +14,7 @@ Results and limits are in [evaluation.md](../evaluation.md). In short, on 14 syn
 - `awp-autonomous-execution` alone: holdout delta −0.11 against baseline.
 - `awp-strategic-judgment` alone: holdout delta +0.19.
 - No arm matched a deterministic unacceptable-pattern flag.
-- Both skills install, are discovered and are invoked by a fresh Claude Code session for a matching prompt, are not invoked for an unrelated prompt, and disappear on removal. So they work as skills; the evaluation shows no measurable decision benefit on these scenarios.
+- Both skills install, are discovered and are invoked by a fresh Claude Code session for a matching prompt, are not invoked for an unrelated prompt, and disappear on removal. This shows the mechanism works for these two prompts (one case per skill). The decision evaluation shows no benefit distinguishable from noise on these scenarios; strategic judgment scored slightly higher (+0.19), with better scope scores, within noise.
 - The skills add about 1,200 (strategic judgment) to 2,200 (autonomous execution) input tokens per call. Autonomous execution also produced about 9% longer replies, and the judged brevity criterion did not improve for any arm.
 
 ## Decision
