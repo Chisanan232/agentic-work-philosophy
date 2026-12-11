@@ -6,9 +6,9 @@ Three different things are easy to confuse. Keep them separate.
 2. **Operational adoption.** Putting the principles where an agent will actually read them, such as the agent instruction file a project already has.
 3. **Verified behavior.** Evidence that the agent behaves differently as a result.
 
-AWP v0.1.0 provides the first. For the second it offers the manifesto as text to draw from; it ships no installable skill. For the third it reports, in [evaluation.md](evaluation.md), that the two candidate skills it tried showed no benefit distinguishable from noise on its scenarios, so it makes no behavior claim.
+AWP provides the first. For the second it offers the manifesto as text to draw from, one experimental opt-in skill ([skills/awp-work-discipline](../skills/awp-work-discipline/SKILL.md)), an optional instruction snippet ([snippets/agent-instructions.md](../snippets/agent-instructions.md)) and pointers to existing skills ([oss-skill-matrix.md](oss-skill-matrix.md)). For the third it reports, in [evaluation.md](evaluation.md), that the two v0.1.0 candidate skills showed no benefit distinguishable from noise on easy single-answer scenarios, so it makes no behavior claim for any skill unless a later evaluation supports one. A skill can be installable and safe without a measured effect; these are separate questions.
 
-## Operational adoption without a skill
+## Operational adoption with plain text
 
 - Copy only the principles that fit into the instruction file your agents already read (for example `CLAUDE.md` or `AGENTS.md`), in your own words, scoped to one team or repository first.
 - Keep your own governance, security and permission policies authoritative. AWP adds no authority and never overrides them.

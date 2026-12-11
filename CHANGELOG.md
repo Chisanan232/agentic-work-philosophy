@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (toward v0.2.0)
+
+- `skills/awp-work-discipline`: one experimental, opt-in skill (proceed or escalate, keep going past a blocker, report as outcome and decision, record sized to risk). No effect has been measured for it yet; see [docs/adoption.md](docs/adoption.md).
+- `snippets/agent-instructions.md`: an optional short block for `CLAUDE.md` or `AGENTS.md`.
+- The two v0.1.0 candidates are now stored as `CANDIDATE.md` so installers such as `npx skills add` do not offer them. Their content and results are unchanged.
+- `scripts/validate.py` rejects a `SKILL.md` anywhere except `skills/<name>/`.
+
 ## v0.1.0 (2026-12-11)
 
 First release. A personal work philosophy for the agentic era, by Chisanan232.
