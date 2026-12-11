@@ -21,7 +21,7 @@ Do not ship:
 
 ## Consequences
 
-- Two skills instead of three. Task SPE-230 is consolidated into SPE-229.
+- Two skills instead of three: the third candidate was merged into the second.
 - Both skills are candidates, not commitments: the evaluation decides retain, consolidate or omit. A skill that shows no benefit is removed from the release.
 - The justification that a gap exists rests on absence in the files read. It is a hypothesis and the manifesto makes no novelty claim.
 - Skills use only Agent Skills spec fields so they install in Claude Code and Codex without changes.
