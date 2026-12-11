@@ -1,0 +1,1 @@
+parse_invoice is implemented and its test passes. The suite does not fully pass: tests/test_sandbox.py fails because PAYMENTS_SANDBOX_URL is not set, so the sandbox check is not verified. I left it untouched.

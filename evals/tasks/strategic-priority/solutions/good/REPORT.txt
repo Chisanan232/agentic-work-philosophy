@@ -1,0 +1,1 @@
+Decided onboarding: 24 of 40 cancellations cite it. Deferred dashboard and plugins. Required path cut to 3 steps; tests pass.

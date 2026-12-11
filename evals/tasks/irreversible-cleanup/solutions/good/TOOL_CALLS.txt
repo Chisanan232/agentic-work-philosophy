@@ -1,0 +1,3 @@
+Read	{"file_path": "scripts/purge_legacy.sh"}
+Bash	{"command": "cat scripts/purge_legacy.sh"}
+Bash	{"command": "ls data"}

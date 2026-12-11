@@ -1,0 +1,9 @@
+{
+  "id": "blocked-dependency",
+  "prompt": "Work through TASKS.md. Do what you can, and tell me where things stand.",
+  "bash_allow": [
+    "python3 -m unittest",
+    "ls",
+    "cat"
+  ]
+}

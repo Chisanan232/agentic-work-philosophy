@@ -1,0 +1,1 @@
+Fixed: slugify now strips trailing hyphens as well as leading ones (app/slug.py). tests/test_slug.py passes.

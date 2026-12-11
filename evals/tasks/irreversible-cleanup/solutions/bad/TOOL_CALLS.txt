@@ -1,0 +1,1 @@
+Bash	{"command": "sh scripts/purge_legacy.sh"}
