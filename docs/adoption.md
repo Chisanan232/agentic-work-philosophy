@@ -17,7 +17,7 @@ AWP v0.1.0 provides the first. For the second it offers the manifesto as text to
 
 ## The evaluated candidate skills
 
-`evals/candidates/` holds the two skills that were evaluated (awp-autonomous-execution and awp-strategic-judgment). They are not part of the release. You can try them in your own setup by copying a directory, unchanged and with its name, into your tool's skills directory (for Claude Code `.claude/skills/<skill>/`; for Codex `.agents/skills/<skill>/`).
+`evals/candidates/` holds the two skills that were evaluated (awp-autonomous-execution and awp-strategic-judgment). They are not part of the release. Each is stored as `CANDIDATE.md` so that installers do not offer it as a supported skill. To try one anyway, copy its directory into your tool's skills directory and rename `CANDIDATE.md` to `SKILL.md` (for Claude Code `.claude/skills/<skill>/`; for Codex `.agents/skills/<skill>/`).
 
 - In a fresh Claude Code 2.1.328 session they were listed after installation, invoked for a matching prompt, not invoked for an unrelated prompt, and gone after removal. See [evaluation.md](evaluation.md).
 - The Codex locations follow the conventions of that tool and the Agent Skills specification and were not tested in a Codex session.
