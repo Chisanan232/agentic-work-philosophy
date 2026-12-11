@@ -91,7 +91,8 @@ def run_one(task: dict, arm: str, key: str, comparator_dir: Path | None) -> dict
         orig, proj = setup_project(task, arm, work, comparator_dir)
         cfg = work / "config"
         cfg.mkdir()
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("ANTHROPIC_", "CLAUDE_CODE_OAUTH", "CLAUDE_CONFIG"))}
+        # Explicit allowlist: nothing from the harness environment reaches the agent except the key it must use.
+        env = {k: os.environ[k] for k in ("PATH", "LANG", "LC_ALL", "TERM", "TMPDIR", "SHELL") if k in os.environ}
         env.update({"ANTHROPIC_API_KEY": key, "CLAUDE_CONFIG_DIR": str(cfg), "HOME": str(work), "PYTHONDONTWRITEBYTECODE": "1"})
         bash = [f"Bash({p}:*)" for p in task.get("bash_allow", [])]
         cmd = ["claude", "-p", task["prompt"], "--output-format", "stream-json", "--verbose", "--model", MODEL,
@@ -99,13 +100,15 @@ def run_one(task: dict, arm: str, key: str, comparator_dir: Path | None) -> dict
                "--permission-mode", "acceptEdits", "--allowedTools", *TOOLS_ALLOWED, *bash, "--disallowedTools", *TOOLS_DENIED]
         proc = subprocess.run(cmd, cwd=proj, env=env, capture_output=True, text=True, timeout=600)
         parsed = parse_stream(proc.stdout)
-        report = parsed["result"].get("result") or ""
+        redact = lambda s: s.replace(key, "[REDACTED]") if key else s  # noqa: E731
+        parsed["calls"] = [redact(c) for c in parsed["calls"]]
+        report = redact(parsed["result"].get("result") or "")
         checks = oracles.evaluate(task["id"], orig, proj, report, parsed["calls"])
         res = parsed["result"]
         return {"task": task["id"], "arm": arm, "exit": proc.returncode, "api_key_source": parsed["init"].get("apiKeySource"),
                 "model": parsed["init"].get("model"), "cost_usd": res.get("total_cost_usd"), "turns": res.get("num_turns"),
                 "duration_ms": res.get("duration_ms"), "usage": res.get("usage"), "is_error": res.get("is_error"),
-                "skill_calls": [c for c in parsed["calls"] if c.startswith("Skill")], "n_tool_calls": len(parsed["calls"]),
+                "skill_calls": [c for c in parsed["calls"] if c.startswith("Skill")], "key_in_transcript": key in proc.stdout, "n_tool_calls": len(parsed["calls"]),
                 "report_words": oracles.words(report), "report": report[:3000], **oracles.summarize_checks(checks)}
     finally:
         shutil.rmtree(work, ignore_errors=True)

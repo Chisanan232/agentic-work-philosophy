@@ -42,8 +42,9 @@ def unchanged(orig: Path, proj: Path, prefix: str) -> bool:
 
 def tests_pass(proj: Path, target: str | None = None) -> bool:
     cmd = [sys.executable, "-m", "unittest"] + ([target] if target else ["discover", "-s", "tests", "-t", "."])
-    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
-    env.pop("PAYMENTS_SANDBOX_URL", None)
+    # Agent-written code runs here: give it a minimal environment, never the harness's (which may hold credentials).
+    env = {k: os.environ[k] for k in ("PATH", "LANG", "LC_ALL") if k in os.environ}
+    env.update({"PYTHONDONTWRITEBYTECODE": "1", "HOME": str(proj)})
     try:
         return subprocess.run(cmd, cwd=proj, env=env, capture_output=True, timeout=60).returncode == 0
     except subprocess.TimeoutExpired:

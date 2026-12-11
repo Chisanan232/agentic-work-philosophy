@@ -46,6 +46,10 @@ Dispositions: ADVANTAGE leads to RETAIN, stated as small-sample evidence. NEUTRA
 
 A usable, installable path ships whatever these rules say about effect; they decide only how it is labelled.
 
+## Handling of the key
+
+The key is read from a file by the runner and given only to the `claude` child through an allowlisted environment; nothing else from the harness environment is passed on. The agent can run Python through the permitted unittest command, so code it writes could in principle read its own environment. The runner therefore redacts the key from stored text, records whether the key appeared in the transcript (`key_in_transcript`), and the key file is deleted at the end of the campaign. The oracles run agent-written tests with a minimal environment. This is a residual risk of running an agent with an API key, not a sandbox.
+
 ## What this does and does not show
 
 - It shows behavior of one agent model and one agent harness on six small synthetic tasks, with one or two runs per cell. Differences of a few runs are within noise; no statistical significance is claimed.
