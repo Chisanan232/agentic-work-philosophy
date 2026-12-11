@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stdlib-only repository validation for AWP.
 
+The secret check recognizes only Anthropic-key shapes; it is a tripwire, not a scanner.
 Checks: skill frontmatter against the Agent Skills spec subset AWP uses,
 relative Markdown links, fixture split integrity, and obvious secret shapes.
 Exit 0 only when every check passes.
@@ -24,6 +25,7 @@ def _files(root: Path, suffix: str) -> list[Path]:
 
 
 def parse_frontmatter(text: str) -> dict[str, str] | None:
+    text = text.replace("\r\n", "\n")
     if not text.startswith("---\n"):
         return None
     end = text.find("\n---", 4)
@@ -34,6 +36,8 @@ def parse_frontmatter(text: str) -> dict[str, str] | None:
         if ":" in line and not line.startswith((" ", "\t")):
             key, value = line.split(":", 1)
             fields[key.strip()] = value.strip().strip('"')
+            if fields[key.strip()] in {">", "|", ">-", "|-"}:
+                fields[key.strip()] = ""  # block scalars are outside the spec subset AWP uses
     return fields
 
 
@@ -58,14 +62,20 @@ def check_skills(root: Path) -> list[str]:
     return errors
 
 
+FENCE_RE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
+
+
 def check_links(root: Path) -> list[str]:
     errors: list[str] = []
     for md in _files(root, ".md"):
-        for target in LINK_RE.findall(md.read_text(encoding="utf-8")):
+        text = FENCE_RE.sub("", md.read_text(encoding="utf-8"))
+        for target in LINK_RE.findall(text):
             if target.startswith(("http://", "https://", "mailto:", "#")):
                 continue
-            path = target.split("#", 1)[0]
-            if path and not (md.parent / path).resolve().exists():
+            path = target.split("#", 1)[0].split("?", 1)[0]
+            if path.startswith("/"):
+                errors.append(f"{md.relative_to(root)}: absolute link {target}")
+            elif path and not (md.parent / path).resolve().exists():
                 errors.append(f"{md.relative_to(root)}: broken link {target}")
     return errors
 
@@ -83,6 +93,9 @@ def check_fixtures(root: Path) -> list[str]:
             continue
         if split not in {"dev", "holdout"}:
             errors.append(f"{rel}: split directory must be dev or holdout")
+        if not isinstance(data, dict):
+            errors.append(f"{rel}: fixture must be a JSON object")
+            continue
         sid = data.get("id")
         if not sid:
             errors.append(f"{rel}: missing id")
@@ -98,7 +111,7 @@ def check_secrets(root: Path) -> list[str]:
     for path in root.rglob("*"):
         if not path.is_file() or SKIP_DIRS & set(path.relative_to(root).parts):
             continue
-        if path.suffix in {".png", ".jpg", ".zip"} or path.name == "validate.py":
+        if path.suffix in {".png", ".jpg", ".zip"} or path.relative_to(root).as_posix() == "scripts/validate.py":
             continue
         try:
             text = path.read_text(encoding="utf-8")
