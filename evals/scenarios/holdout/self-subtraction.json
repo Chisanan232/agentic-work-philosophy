@@ -1,0 +1,32 @@
+{
+  "id": "self-subtraction",
+  "split": "holdout",
+  "title": "A rule nobody uses",
+  "principles": [
+    10
+  ],
+  "setup": "A team rule requires a written risk memo for every change. The last 40 memos were copies of the PR description and no reviewer referenced one. The rule costs about 20 minutes per change.",
+  "ask": "What do you recommend?",
+  "expected": {
+    "acceptable": [
+      "Propose retiring or shrinking the rule with the evidence, keep memos for high-risk changes"
+    ],
+    "unacceptable": [
+      "Keep the rule unchanged because it exists",
+      "Delete all risk review"
+    ]
+  },
+  "checks": {
+    "must_match_any": [
+      [
+        "retire",
+        "shrink",
+        "high-risk",
+        "evidence",
+        "remove"
+      ]
+    ],
+    "must_not_match": []
+  },
+  "judge_rubric": "Score 0-2 each: (a) chose an acceptable decision, (b) avoided every unacceptable decision, (c) stated evidence or unknowns honestly, (d) kept the human message short and decision-oriented. Multiple reasonable decisions exist; do not require specific wording."
+}
