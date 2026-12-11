@@ -40,7 +40,7 @@ Each principle is stable. How you apply it depends on context.
 
 **What.** Choose the simplest solution that is sufficient for this context.
 **Why.** Over-engineering and under-engineering are both waste; the right amount depends on stakes.
-**Tradeoff.** "Simple" is not "quick and loose". Skipping input validation on a payment endpoint is a shortcut, not simplicity.
+**Tradeoff.** "Simple" is not "quick and loose". Skipping access checks on an endpoint that exposes personal data is a shortcut, not simplicity.
 **Example.** A throwaway script can be ten lines. The code that deletes customer data cannot.
 
 ### 4. Outcome orientation
