@@ -18,7 +18,7 @@ Each skill is a directory with a `SKILL.md`. Copy the directory you want; the di
 | Codex | `~/.agents/skills/<skill>/` (personal) or `<repo>/.agents/skills/<skill>/` (project) |
 | Any Agent Skills-compatible tool | The tool's documented skills directory |
 
-These locations come from each tool's documentation and the Agent Skills specification. In this release they are checked statically (the layout validates and the copy is complete). Automatic activation in a fresh Claude Code or Codex session has not yet been verified.
+These locations follow the conventions of each tool and the Agent Skills specification; they were not re-confirmed against the tools' current documentation for this release. In this release they are checked statically (the layout validates and the copy is complete). Automatic activation in a fresh Claude Code or Codex session has not yet been verified.
 
 The skills use only fields defined by the Agent Skills specification, so they should load without edits, but that is an expectation until tested.
 
@@ -27,6 +27,7 @@ The skills use only fields defined by the Agent Skills specification, so they sh
 Pin to a release tag or a commit rather than tracking the default branch, so a change here cannot silently change your agents.
 
 ```
+# placeholder: the repository is not public yet, so this URL does not resolve for others
 git clone https://github.com/Chisanan232/agentic-work-philosophy
 git -C agentic-work-philosophy checkout <tag-or-commit>
 cp -R agentic-work-philosophy/skills/awp-autonomous-execution ~/.claude/skills/

@@ -13,7 +13,7 @@ Overall: **NOT READY for public release.** The content and engineering gates pas
 | Automatic activation in a fresh Claude Code session | NOT_RUN | needs an API-key-billed runtime session; none available |
 | Automatic activation in Codex | NOT_RUN | needs a Codex runtime session; not attempted without separate authorization |
 | Comparative behavioral evaluation (baseline vs AWP) | BLOCKED | no `ANTHROPIC_API_KEY` available; the runner stops at preflight. Spend so far: USD 0.00 of the USD 10.00 ceiling |
-| Ledger, runner and pricing safeguards | PASS | 34 unit tests; independent review including simulated deleted, empty and corrupt state |
+| Ledger, runner and pricing safeguards | PASS | 35 unit tests; independent review including simulated deleted, empty and corrupt state |
 | Pricing confirmed against the live price list | NOT_VERIFIED | `evals/pricing.json` has `verified_live: false`; values come from a cached table |
 | Judge scoring | NOT_RUN | blind judging is not implemented yet |
 | Independent review of every merged change | PASS | one exact-head review per pull request; Critical and High findings fixed and re-reviewed |
