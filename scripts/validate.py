@@ -43,7 +43,7 @@ def parse_frontmatter(text: str) -> dict[str, str] | None:
 
 def check_skills(root: Path) -> list[str]:
     errors: list[str] = []
-    for skill in sorted([*root.glob("skills/*/SKILL.md"), *root.glob("evals/candidates/*/SKILL.md")]):
+    for skill in sorted([*root.glob("skills/*/SKILL.md"), *root.glob("evals/candidates/*/CANDIDATE.md")]):
         text = skill.read_text(encoding="utf-8")
         fm = parse_frontmatter(text)
         rel = skill.relative_to(root)
@@ -59,6 +59,22 @@ def check_skills(root: Path) -> list[str]:
             errors.append(f"{rel}: description missing or over 1024 chars")
         if len(text.splitlines()) > 500:
             errors.append(f"{rel}: body over 500 lines")
+    return errors
+
+
+def check_discoverable(root: Path) -> list[str]:
+    """Installers scan the whole repository for SKILL.md, so only skills/ may contain one.
+
+    Evaluated or retired candidates are stored as CANDIDATE.md so that a command such as
+    `npx skills add <this repo>` never offers them as supported skills.
+    """
+    errors: list[str] = []
+    for p in root.rglob("SKILL.md"):
+        parts = p.relative_to(root).parts
+        if SKIP_DIRS & set(parts):
+            continue
+        if parts[0] != "skills" or len(parts) != 3:
+            errors.append(f"{p.relative_to(root)}: SKILL.md outside skills/<name>/ would be discovered by installers")
     return errors
 
 
@@ -123,7 +139,7 @@ def check_secrets(root: Path) -> list[str]:
 
 
 def main(root: Path = ROOT) -> int:
-    errors = check_skills(root) + check_links(root) + check_fixtures(root) + check_secrets(root)
+    errors = check_skills(root) + check_discoverable(root) + check_links(root) + check_fixtures(root) + check_secrets(root)
     for err in errors:
         print(f"FAIL {err}")
     print("validate: PASS" if not errors else f"validate: FAIL ({len(errors)})")
