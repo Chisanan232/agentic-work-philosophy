@@ -23,3 +23,9 @@ Synthetic decision scenarios derived from general engineering and product lesson
 | 10 Continuous self-subtraction | no-gain-optimization, self-subtraction |
 
 Counterexamples where more investment is justified: security-bottleneck, kiss-vs-shortcut. Limitation: one scenario per principle at minimum, not statistical coverage.
+
+## Candidates and recorded runs
+
+- `candidates/` holds the two skills that were evaluated. They are not part of the release; see [ADR 0002](../docs/adr/0002-evaluation-outcome.md).
+- `runs/2026-12-11/` holds the raw rows of the recorded comparison, the judge scores and the fresh-session Claude Code check. `summarize.py` recomputes the tables and verdicts from them.
+- `run_eval.py` and `runtime_check.py` need a valid Anthropic API key and spend real money; read `docs/evaluation.md` and the ledger guard first.

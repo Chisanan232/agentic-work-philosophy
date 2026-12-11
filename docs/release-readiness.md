@@ -1,32 +1,34 @@
-# Release readiness: v0.1.0 candidate
+# Release readiness: v0.1.0
 
-One state per claim: PASS, FAIL, NOT_RUN, BLOCKED or NOT_VERIFIED. A state is PASS only where the evidence is named. Update this file when a state changes.
+One state per claim: PASS, FAIL, NOT_RUN, BLOCKED or NOT_VERIFIED. A state is PASS only where the evidence is named; a PASS may carry limits, which are stated in the row. Update this file when a state changes.
 
-Overall: **NOT READY for public release.** The content and engineering gates pass. The behavioral evaluation and the runtime activation checks have not run: the credential supplied for them is rejected by the Anthropic API.
+Overall: **technical gates only: ready for release, pending the owner's publication authorization.** Rows below that are NOT_VERIFIED or NOT_RUN are listed on purpose and none of them blocks a manifesto-only release. v0.1.0 is the manifesto plus its evidence. The two candidate skills were evaluated and, by the predeclared rule, are not shipped ([ADR 0002](adr/0002-evaluation-outcome.md)). Nothing has been published: the repository is private and has no tag.
 
 | Gate | State | Evidence or reason |
 |---|---|---|
 | Manifesto covers all ten principles | PASS | `MANIFESTO.md`; independent review of the merged head |
-| Skills follow the Agent Skills spec subset | PASS | `scripts/validate.py`; hosted validation job |
-| Skills add no authority and defer to policy | PASS | independent adversarial read of both skills, with the findings fixed |
-| Static install layout for Claude Code and Codex | PASS | `tests/test_install.py` copies each skill to `.claude/skills` and `.agents/skills` and re-validates |
-| Automatic activation in a fresh Claude Code session | NOT_RUN | needs an API-key-billed runtime session; none available |
-| Automatic activation in Codex | NOT_RUN | needs a Codex runtime session; not attempted without separate authorization |
-| Comparative behavioral evaluation (baseline, each skill alone, both) | BLOCKED | the supplied credential file is not accepted by the API (HTTP 401 on the free auth check; it is not an `sk-ant-` key). Runner, ledger, arms and judge are built and tested with a mocked API. Spend so far: USD 0.00 of the USD 10.00 ceiling |
-| Ledger, runner and pricing safeguards | PASS | 48 unit tests; independent review including simulated deleted, empty and corrupt state |
-| Pricing confirmed against the live price list | PASS with caveats | read from the official price page; the page lists display names (the mapping to model ids is an assumption), shows no date, and does not say how thinking tokens are billed, so the estimator prices all of `max_tokens` at the output rate |
-| Judge scoring | NOT_RUN | blind judge is implemented and tested with a mocked API; it has not run on real replies |
+| Comparative evaluation (baseline, each skill alone, both) | PASS | run on 2026-12-11 with API-key billing; results, limits and spend in [evaluation.md](evaluation.md) |
+| Per-skill verdict from evidence | PASS | awp-autonomous-execution OMIT, awp-strategic-judgment CONSOLIDATE, by the rule written before any result was read |
+| Blind judge | PASS, blinding partial | 88 judged replies; two unparseable judge responses are counted as missing |
+| Ledger, runner and pricing safeguards | PASS | 54 unit tests; independent review including simulated deleted, empty and corrupt state; spend USD 1.20 estimated of the USD 10.00 ceiling, no overrun, no uncertain call |
+| Pricing and model ids | PASS | live model list confirmed each id's display name; prices read from the official price page, which shows no date and does not say how thinking tokens are billed (the estimator prices all of `max_tokens` at the output rate) |
+| Spend confirmed against the billing console | NOT_VERIFIED | figures are estimated from reported token usage; no console report was available |
+| Fresh-session Claude Code check of the candidate skills | PASS (one case per skill) | Claude Code 2.1.328, API-key-only auth: listed after install, invoked for matching prompts, not for a control, gone after removal; one case per skill |
+| Codex runtime check | NOT_RUN | needs separately authorized billing; no skill is shipped, so no Codex claim is made |
+| Candidate skills follow the Agent Skills spec subset | PASS | `scripts/validate.py` checks `evals/candidates/` |
 | Independent review of every merged change | PASS | one exact-head review per pull request; Critical and High findings fixed and re-reviewed |
-| Secrets and private data | PASS | validator secret check; reviewers grepped the whole tree for ticket keys, internal URLs and emails |
-| License and attribution | PASS | MIT, copyright holder Chisanan232; no copied third-party text, related work is linked and pinned |
-| Profile visual checks (personal, studio, Horonom) | PARTIAL | rendered in headless Chrome at desktop width: personal profile in light and dark (including the theme-aware map) and studio in dark look correct. Mobile is NOT_VERIFIED (headless sizing clipped the layout). Horonom is NOT_VERIFIED: its public org page returns 404 to anonymous visitors |
-| Codex installation | PASS static only | skill layout validates; the installed Codex CLI has no skill-listing command that works without inference, so discovery is not checked |
+| Secrets and private data | PASS | validator secret check; reviewers grepped the whole tree for ticket keys, internal URLs and emails; the API key was read only in-process and appears in no file |
+| License and attribution | PASS | MIT, copyright holder Chisanan232; related work is linked and pinned, no third-party text copied |
+| Profile visuals: personal and Lightning Dust Mite | PASS (limits stated) | headless Chrome, desktop width and a 390px device-emulated width, light and dark captured for both. Inspected by eye: personal desktop light and dark, personal mobile light (the region around the AWP section), studio desktop dark and studio mobile dark. The other captures were taken but not inspected |
+| Profile visuals: Horonom | NOT_VERIFIED | its public organization page returns 404 to anonymous visitors; structural checks stand (generated blocks byte-identical, CI-equivalent checks) |
+| Canonical AWP link on the three profiles | NOT_RUN | the repository is private; the profiles point to the personal profile anchor until publication |
 | Public visibility, tag, release | NOT_RUN | needs the owner's separate publication authorization |
 
-## What would change the overall state
+## What publication needs
 
-1. A valid Anthropic API key in an isolated file or environment variable, then a run of `evals/run_eval.py` on the dev scenarios and then the holdout scenarios, with the results and limits written into `docs/evaluation.md`.
-2. A fresh-session activation check for each tool, using API-key billing for Claude Code.
-3. Owner authorization to publish.
+1. The owner's authorization to make the repository public and tag v0.1.0.
+2. After it: confirm the public URL resolves from a clean environment, then replace the interim profile links with the repository link.
 
-If the evaluation shows a skill adds no benefit, remove that skill from the release rather than shipping it.
+## Known limits
+
+The evaluation cannot show whether the skills help in harder or longer tasks, with other models, or with other judges. It shows no effect distinguishable from noise on these 14 scenarios with one agent model and one judge model. v0.1.0 makes no claim of effect.

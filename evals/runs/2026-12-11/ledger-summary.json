@@ -1,0 +1,33 @@
+{
+ "note": "Estimated from reported token usage at the official prices; not confirmed against the billing console. Claude Code input tokens are reported mostly as cache fields, so its input_tokens understates usage; its cost comes from the cost Claude Code reports.",
+ "cap_usd": 10.0,
+ "incurred_usd_estimated": 1.198496,
+ "open_reservations": 0,
+ "uncertain_entries": 0,
+ "overrun_entries": 0,
+ "by_role": {
+  "agent_comparison": {
+   "calls": 88,
+   "usd_estimated": 0.9796,
+   "input_tokens": 148848,
+   "output_tokens": 68186
+  },
+  "claude_code_check": {
+   "calls": 8,
+   "usd_estimated": 0.1988,
+   "input_tokens": 20,
+   "output_tokens": 4649
+  },
+  "judge": {
+   "calls": 88,
+   "usd_estimated": 0.0202,
+   "input_tokens": 99254,
+   "output_tokens": 20399
+  }
+ },
+ "models": {
+  "agent": "claude-sonnet-5-5",
+  "judge": "claude-haiku-5-5",
+  "claude_code_check": "claude-sonnet-5-5 (Claude Code 2.1.328)"
+ }
+}

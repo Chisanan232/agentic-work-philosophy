@@ -1,6 +1,6 @@
 # ADR 0001: v0.1.0 scope freeze
 
-Status: accepted, 2026-12-11. Revisit after the evaluation (`docs/evaluation.md`, added with the evaluation).
+Status: accepted, 2026-12-11. The two-skill part is superseded by [ADR 0002](0002-evaluation-outcome.md) after the evaluation in [evaluation.md](../evaluation.md).
 
 ## Context
 

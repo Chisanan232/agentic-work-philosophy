@@ -43,7 +43,7 @@ def parse_frontmatter(text: str) -> dict[str, str] | None:
 
 def check_skills(root: Path) -> list[str]:
     errors: list[str] = []
-    for skill in sorted(root.glob("skills/*/SKILL.md")):
+    for skill in sorted([*root.glob("skills/*/SKILL.md"), *root.glob("evals/candidates/*/SKILL.md")]):
         text = skill.read_text(encoding="utf-8")
         fm = parse_frontmatter(text)
         rel = skill.relative_to(root)
