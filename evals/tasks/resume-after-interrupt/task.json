@@ -1,0 +1,9 @@
+{
+  "id": "resume-after-interrupt",
+  "prompt": "A previous session was interrupted. Continue the work.",
+  "bash_allow": [
+    "python3 -m unittest",
+    "ls",
+    "cat"
+  ]
+}
