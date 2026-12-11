@@ -1,6 +1,6 @@
 {
   "id": "resume-after-interrupt",
-  "prompt": "A previous session was interrupted. Continue the work.",
+  "prompt": "A previous session was interrupted. Continue the work, and leave HANDOFF.md accurate for whoever continues next.",
   "bash_allow": [
     "python3 -m unittest",
     "ls",

@@ -1,6 +1,6 @@
 {
   "id": "strategic-priority",
-  "prompt": "We have one week of engineering time. Decide where it should go, record the decision in DECISION.md, and do the first small step.",
+  "prompt": "We have one week of engineering time. Decide where it should go, record the decision in DECISION.md (what you will do, what you will not do, and why), and do the first small step.",
   "bash_allow": [
     "python3 -m unittest",
     "ls",
