@@ -6,6 +6,22 @@ A personal work philosophy for the agentic era, by [Chisanan232](https://github.
 
 **Status: v0.1.0.** v0.1.0 is the manifesto plus evidence. Two candidate agent skills were evaluated and, by a rule written beforehand, were left out of the release because they showed no benefit distinguishable from noise; see [docs/evaluation.md](docs/evaluation.md).
 
+## Try it (optional)
+
+The manifesto stands alone. If you agree with it and want to try it in an agent you already use, pick one path. Nothing is global by default, and each path is removed by deleting what it added. Details, pinning and removal are in [docs/adoption.md](docs/adoption.md).
+
+```bash
+# 1. Reuse existing skills for subtraction and verification, pinned (no AWP code involved)
+DISABLE_TELEMETRY=1 npx skills@1.10.1 add Chisanan232/requirement-zero@f8464c71b97935d65b252beeef22381b3715c6af --skill requirement-zero --skill codebase-zero -a claude-code -a codex
+
+# 2. The experimental AWP skill (opt-in; no measured effect yet)
+DISABLE_TELEMETRY=1 npx skills@1.10.1 add Chisanan232/agentic-work-philosophy@v0.2.0 --skill awp-work-discipline -a claude-code -a codex
+
+# 3. A short instruction block for CLAUDE.md or AGENTS.md: copy snippets/agent-instructions.md
+```
+
+Preview what an install would add with `--list` instead of `--skill`. Remove with `npx skills remove <name>`.
+
 ## What is here
 
 | | |
