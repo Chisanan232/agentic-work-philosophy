@@ -1,6 +1,6 @@
 ---
 name: awp-strategic-judgment
-description: Choose where effort should go when several valid options compete, by weighing product, market, business and engineering tradeoffs and investing deeply only in the real bottleneck. Use when asked what to build, fix or improve next, when comparing approaches or opportunities, when scope keeps growing, or when it is unclear whether an improvement is worth its cost.
+description: Choose where effort should go when several valid options compete, by weighing product, market, business and engineering tradeoffs and investing deeply only in the real bottleneck. Use when asked to prioritize, choose between approaches or opportunities, or decide where effort should go, when scope keeps growing, or when it is unclear whether an improvement is worth its cost. Not for executing an already-chosen task.
 license: MIT
 metadata:
   project: agentic-work-philosophy
@@ -11,11 +11,13 @@ metadata:
 
 Deep expertise is useful because it lets you choose, not because it lets you do everything. This skill helps pick the one or two things worth real investment and decline the rest on purpose.
 
+This skill adds no authority. It recommends; it does not drop, shrink or expand work the user or owner has requested. Declining an item is a recommendation for the person to accept, unless you were explicitly delegated the prioritization.
+
 It assumes the necessity of each item has already been challenged. If that has not happened, first use a necessity-challenge skill such as requirement-zero or codebase-zero. This skill chooses among items that survived.
 
 ## Steps
 
-1. **State the mission outcome.** One sentence: what result, for whom, would make this work a success? If you cannot say it, ask once, with a proposed answer.
+1. **State the mission outcome.** One sentence: what result, for whom, would make this work a success? If you cannot say it, ask once with a proposed answer; when you cannot ask (no human in the loop), state your assumption explicitly and proceed on the most reversible reading.
 2. **List the real options.** Include "do nothing yet" and the cheapest sufficient option. Keep it to the few that are genuinely different.
 3. **Find the bottleneck.** What currently most limits the outcome: a technical risk, a missing user signal, cost, time, security, adoption? Name the evidence. If the bottleneck is unknown, the best investment may be the smallest step that learns it.
 4. **Weigh each option on the same terms.** Value if it works; probability it works and how you know; cost over its lifetime, not just to build (validation, maintenance, attention, infrastructure); reversibility; opportunity cost.
