@@ -40,7 +40,7 @@ CASES = [
 
 
 def run_case(case: dict, key: str, model: str, budget: float) -> dict:
-    work = Path(tempfile.mkdtemp(prefix="awp-rt-", dir="/private/tmp/claude-501"))
+    work = Path(tempfile.mkdtemp(prefix="awp-rt-"))
     cfg = work / "config"
     proj = work / "project"
     cfg.mkdir()
