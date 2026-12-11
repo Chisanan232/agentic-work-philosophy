@@ -16,7 +16,7 @@ Ship:
 
 Do not ship:
 
-- `outcome-and-evidence` as a skill. The evidence gate and state vocabulary exist in superpowers and agentic-rust-engineering. The record shape moves into skill 2.
+- `outcome-and-evidence` as a skill. The evidence gate and state vocabulary exist in public skills such as superpowers. The record shape moves into skill 2.
 - Any runtime, adapter, service, dependency, or tracker integration.
 
 ## Consequences

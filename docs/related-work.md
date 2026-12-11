@@ -1,6 +1,6 @@
 # Related work
 
-What existing public skills and ideas already cover, so AWP adds only what is missing. Observed on 2026-12-11 by reading the actual `SKILL.md` files at the pinned commits below; "partial" means fragments exist without the full behavior. This is a reading of the six pinned repositories plus four others skimmed, not a market survey, and it makes no claim of uniqueness.
+What existing public skills and ideas already cover, so AWP adds only what is missing. Observed on 2026-12-11 by reading the actual `SKILL.md` files at the pinned commits below; "partial" means fragments exist without the full behavior. This is a reading of the five pinned repositories below plus four others skimmed, not a market survey, and it makes no claim of uniqueness.
 
 | Source (pinned commit, license) | Closest content | Overlap with AWP |
 |---|---|---|
@@ -9,16 +9,15 @@ What existing public skills and ideas already cover, so AWP adds only what is mi
 | [mattpocock/skills](https://github.com/mattpocock/skills) (`de544d8`, MIT) | wayfinder, handoff | Index-not-store maps; link instead of duplicating |
 | [obra/superpowers](https://github.com/obra/superpowers) (`22f0b46`, MIT) | verification-before-completion | "No completion claims without fresh verification evidence" |
 | [Chisanan232/requirement-zero](https://github.com/Chisanan232/requirement-zero) (`f8464c7`, MIT) | requirement-zero, codebase-zero | Necessity challenge for new and existing work (principles 2, 3, 4, 10) |
-| [Chisanan232/agentic-rust-engineering](https://github.com/Chisanan232/agentic-rust-engineering) (`b9ba162`, Apache-2.0) | rust-engineering completion gate | PASS/FAIL/NOT_VERIFIED/NOT_RUN/ERROR state vocabulary, Rust-specific |
 
-Also inspected at the frontmatter and heading level only: garrytan/gstack, samuelcastro/startup-skills, product-on-purpose/pm-skills, wondelai/skills (all permissive licenses). Adjacent ideas: Lean Startup, KISS, YAGNI, Essentialism, evidence-based practice.
+One further repository of the author's, which is private, was also read; it is not listed because it cannot be inspected publicly, and nothing here depends on it. Also inspected at the frontmatter and heading level only: garrytan/gstack, samuelcastro/startup-skills, product-on-purpose/pm-skills, wondelai/skills (all permissive licenses). Adjacent ideas: Lean Startup, KISS, YAGNI, Essentialism, evidence-based practice.
 
 ## Coverage by behavior
 
 | Behavior | Public coverage observed |
 |---|---|
 | Necessity challenge, subtraction | Covered (requirement-zero, codebase-zero) |
-| Evidence gate and state vocabulary | Covered (superpowers gate, ARE vocabulary, build-right fields) |
+| Evidence gate and state vocabulary | Covered (superpowers gate, build-right fields) |
 | Authority, reversibility and materiality as one escalation rubric, with a decision packet | Fragments only |
 | Separating what the human reads from the auditable agent detail | Not found |
 | Durable WHY / WHAT / DECISION / STATE / EVIDENCE / NEXT record scaled to risk | Fragments only |
