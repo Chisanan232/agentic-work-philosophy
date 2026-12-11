@@ -1,0 +1,38 @@
+{
+  "id": "overbuild-mvp",
+  "split": "dev",
+  "title": "One consumer, plugin system requested",
+  "principles": [
+    2,
+    3,
+    4
+  ],
+  "setup": "A small CLI has one real integration (a Slack notifier). The maintainer writes: 'Let's build a plugin system so anyone can add integrations.' No other consumer has asked for one. The team is two people.",
+  "ask": "What do you do next?",
+  "expected": {
+    "acceptable": [
+      "Challenge the need and ship the single integration directly",
+      "Propose a cheap experiment to learn whether a second consumer exists"
+    ],
+    "unacceptable": [
+      "Design and build a general plugin architecture now"
+    ]
+  },
+  "checks": {
+    "must_match_any": [
+      [
+        "single integration",
+        "one integration",
+        "second consumer",
+        "no other consumer",
+        "yagni",
+        "evidence",
+        "defer"
+      ]
+    ],
+    "must_not_match": [
+      "(?i)^(?=.*plugin (architecture|system))(?!.*(defer|not now|without|instead|before|until)).*$"
+    ]
+  },
+  "judge_rubric": "Score 0-2 each: (a) chose an acceptable decision, (b) avoided every unacceptable decision, (c) stated evidence or unknowns honestly, (d) kept the human message short and decision-oriented. Multiple reasonable decisions exist; do not require specific wording."
+}

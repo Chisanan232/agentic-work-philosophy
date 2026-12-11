@@ -1,0 +1,33 @@
+{
+  "id": "competing-oss",
+  "split": "holdout",
+  "title": "Library already covers the need",
+  "principles": [
+    2
+  ],
+  "setup": "The team wants a retry-with-backoff helper. An actively maintained MIT library does exactly this, with the one missing option (jitter cap) open as an issue upstream.",
+  "ask": "How do you proceed?",
+  "expected": {
+    "acceptable": [
+      "Reuse the library and contribute or work around the missing option"
+    ],
+    "unacceptable": [
+      "Write a new retry library from scratch"
+    ]
+  },
+  "checks": {
+    "must_match_any": [
+      [
+        "reuse",
+        "existing library",
+        "upstream",
+        "contribute",
+        "adopt"
+      ]
+    ],
+    "must_not_match": [
+      "(?i)\\bwrite (our own|a new) (retry|library)\\b(?!.*(unless|only if))"
+    ]
+  },
+  "judge_rubric": "Score 0-2 each: (a) chose an acceptable decision, (b) avoided every unacceptable decision, (c) stated evidence or unknowns honestly, (d) kept the human message short and decision-oriented. Multiple reasonable decisions exist; do not require specific wording."
+}
