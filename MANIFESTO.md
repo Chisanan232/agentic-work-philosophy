@@ -104,7 +104,7 @@ Each principle is stable. How you apply it depends on context.
 ## Using AWP
 
 - **As reading.** The principles stand alone.
-- **As skills.** See [skills/](skills/) for agent-facing skills. They are optional, and for most principles existing open-source skills already cover the behavior; see [docs/related-work.md](docs/related-work.md).
+- **As skills.** See `skills/` for agent-facing skills. They are optional, and for most principles existing open-source skills already cover the behavior; see [docs/related-work.md](docs/related-work.md).
 - **Pinned adoption.** If you adopt AWP in an organization, pin a release or commit. A link to this file is a reference for people. It does not change what an agent does.
 
 ## Status and limits
