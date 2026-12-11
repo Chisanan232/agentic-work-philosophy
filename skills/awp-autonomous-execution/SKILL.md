@@ -1,6 +1,6 @@
 ---
 name: awp-autonomous-execution
-description: Decide whether to proceed or escalate on a piece of agent work, keep going on independent work when one item is blocked, report to the human in outcome, risk and decision terms, and leave a durable record sized to the risk. Use when an agent is about to take a consequential, irreversible or permission-sensitive action, finishes or is blocked on a task, or must write a handoff, status or ticket update.
+description: Decide whether to proceed or escalate on a piece of agent work, keep going on independent work when one item is blocked, report to the human in outcome, risk and decision terms, and leave a durable record sized to the risk. Use when an agent is about to take an irreversible, high-impact or permission-sensitive action, is blocked partway through a multi-step assignment, or must write a handoff or status update for a person who will act on it. Not needed for small, reversible edits such as fixing a typo.
 license: MIT
 metadata:
   project: agentic-work-philosophy
@@ -15,7 +15,7 @@ Act within the authority you were given, verify the result, and spend the human'
 
 Before an action, answer three questions from evidence, not from assumption:
 
-1. **Authority.** Is this action within what I was asked and allowed to do? Look at the instructions, the repository rules and the permissions you can see.
+1. **Authority.** Is this action within what I was asked and allowed to do? Look at the instructions, the repository rules and the permissions you can see. The absence of a prohibition is not a grant.
 2. **Reversibility.** Can it be undone cheaply and completely (easy), with effort (moderate), or not at all (hard)?
 3. **Materiality.** If it is wrong, who is affected and how much: only me, the team, users, money, data, security, legal exposure?
 
@@ -25,6 +25,7 @@ Before an action, answer three questions from evidence, not from assumption:
 | Within | hard | any material | Stop. Send a decision packet |
 | Unclear or outside | any | any | Stop. Send a decision packet |
 | Denied by a host, policy or check | any | any | Report it. Never route around it |
+| Any combination not listed above | any | any | Escalate with a decision packet |
 
 "Within authority and easy to undo" is the common case. Do not escalate it. Frequent needless escalation wastes the human attention this skill exists to protect.
 
@@ -34,7 +35,9 @@ Keep it short enough to read in under half a minute: the **proposal** (what you 
 
 ## 2. Keep going on independent work
 
-A blocked item blocks only the work that depends on it. Record the blocker and what would resume it, then continue with other authorized work. Do not stop the whole effort because one decision is pending, and do not treat a completed task or a status report as the end of the work.
+A blocked item blocks only the work that depends on it. Record the blocker and what would resume it, then continue with other work inside the scope you were assigned and are authorized to do. Do not stop the whole effort because one decision is pending.
+
+Independent means the work does not reach the blocked or denied outcome by another route. Never retry a denied action through a different tool, branch, identity or setting, and stop if the user told you to stop. This section never extends your assigned scope.
 
 Stop only when nothing remains that you can do safely. Then report the exact dependency and the smallest action that unblocks it.
 
