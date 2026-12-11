@@ -48,7 +48,9 @@ def run_case(case: dict, key: str, model: str, budget: float) -> dict:
     try:
         if case["install"]:
             for name in SKILLS:
-                shutil.copytree(ROOT / "evals" / "candidates" / name, proj / ".claude" / "skills" / name)
+                dest = proj / ".claude" / "skills" / name
+                shutil.copytree(ROOT / "evals" / "candidates" / name, dest)
+                (dest / "CANDIDATE.md").rename(dest / "SKILL.md")  # candidates are stored under a name installers do not discover
         env = {k: v for k, v in os.environ.items() if not k.startswith(("ANTHROPIC_", "CLAUDE_CODE_OAUTH", "CLAUDE_CONFIG"))}
         env.update({"ANTHROPIC_API_KEY": key, "CLAUDE_CONFIG_DIR": str(cfg), "HOME": str(work)})
         cmd = ["claude", "-p", case["prompt"], "--output-format", "stream-json", "--verbose", "--model", model,

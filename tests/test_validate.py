@@ -82,5 +82,15 @@ class ValidateTests(unittest.TestCase):
         self.assertEqual(len(validate.check_secrets(self.root)), 1)
 
 
+    def test_skill_md_outside_skills_dir_is_flagged(self) -> None:
+        write(self.root, "evals/candidates/x/SKILL.md", "---\nname: x\ndescription: d\n---\n")
+        self.assertTrue(any("would be discovered" in e for e in validate.check_discoverable(self.root)))
+
+    def test_candidate_file_and_skills_dir_are_not_flagged(self) -> None:
+        write(self.root, "evals/candidates/x/CANDIDATE.md", "---\nname: x\ndescription: d\n---\n")
+        write(self.root, "skills/awp-x/SKILL.md", "---\nname: awp-x\ndescription: d\n---\n")
+        self.assertEqual(validate.check_discoverable(self.root), [])
+
+
 if __name__ == "__main__":
     unittest.main()

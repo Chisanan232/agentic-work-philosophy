@@ -6,9 +6,9 @@ Three different things are easy to confuse. Keep them separate.
 2. **Operational adoption.** Putting the principles where an agent will actually read them, such as the agent instruction file a project already has.
 3. **Verified behavior.** Evidence that the agent behaves differently as a result.
 
-AWP v0.1.0 provides the first. For the second it offers the manifesto as text to draw from; it ships no installable skill. For the third it reports, in [evaluation.md](evaluation.md), that the two candidate skills it tried showed no benefit distinguishable from noise on its scenarios, so it makes no behavior claim.
+AWP provides the first. For the second it offers the manifesto as text to draw from, one experimental opt-in skill ([skills/awp-work-discipline](../skills/awp-work-discipline/SKILL.md)), an optional instruction snippet ([snippets/agent-instructions.md](../snippets/agent-instructions.md)) and pointers to existing skills ([oss-skill-matrix.md](oss-skill-matrix.md)). For the third it reports, in [evaluation.md](evaluation.md), that the two v0.1.0 candidate skills showed no benefit distinguishable from noise on easy single-answer scenarios, so it makes no behavior claim for any skill unless a later evaluation supports one. A skill can be installable and safe without a measured effect; these are separate questions.
 
-## Operational adoption without a skill
+## Operational adoption with plain text
 
 - Copy only the principles that fit into the instruction file your agents already read (for example `CLAUDE.md` or `AGENTS.md`), in your own words, scoped to one team or repository first.
 - Keep your own governance, security and permission policies authoritative. AWP adds no authority and never overrides them.
@@ -17,7 +17,7 @@ AWP v0.1.0 provides the first. For the second it offers the manifesto as text to
 
 ## The evaluated candidate skills
 
-`evals/candidates/` holds the two skills that were evaluated (awp-autonomous-execution and awp-strategic-judgment). They are not part of the release. You can try them in your own setup by copying a directory, unchanged and with its name, into your tool's skills directory (for Claude Code `.claude/skills/<skill>/`; for Codex `.agents/skills/<skill>/`).
+`evals/candidates/` holds the two skills that were evaluated (awp-autonomous-execution and awp-strategic-judgment). They are not part of the release. Each is stored as `CANDIDATE.md` so that installers do not offer it as a supported skill. To try one anyway, copy its directory into your tool's skills directory and rename `CANDIDATE.md` to `SKILL.md` (for Claude Code `.claude/skills/<skill>/`; for Codex `.agents/skills/<skill>/`).
 
 - In a fresh Claude Code 2.1.328 session they were listed after installation, invoked for a matching prompt, not invoked for an unrelated prompt, and gone after removal. See [evaluation.md](evaluation.md).
 - The Codex locations follow the conventions of that tool and the Agent Skills specification and were not tested in a Codex session.

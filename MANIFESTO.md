@@ -104,7 +104,7 @@ Each principle is stable. How you apply it depends on context.
 ## Using AWP
 
 - **As reading.** The principles stand alone.
-- **As agent instructions.** v0.1.0 ships no installable skill. Two candidate skills were written and evaluated, and the evaluation showed no benefit distinguishable from noise, so they are kept only as experiments in `evals/candidates/`; see [docs/adr/0002-evaluation-outcome.md](docs/adr/0002-evaluation-outcome.md). Some principles are already covered by existing open-source skills, and AWP points to those instead of rebuilding them; see [docs/related-work.md](docs/related-work.md).
+- **As agent instructions.** Optional and experimental; see [docs/adoption.md](docs/adoption.md). v0.1.0 shipped no installable skill: two candidate skills were evaluated and showed no benefit distinguishable from noise ([ADR 0002](docs/adr/0002-evaluation-outcome.md)). Some principles are already covered by existing open-source skills, and AWP points to those instead of rebuilding them; see [docs/related-work.md](docs/related-work.md).
 - **Pinned adoption.** If you adopt AWP in an organization, pin a release or commit. A link to this file is a reference for people. It does not change what an agent does.
 
 ## Status and limits
