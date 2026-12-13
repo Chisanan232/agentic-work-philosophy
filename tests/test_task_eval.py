@@ -103,6 +103,12 @@ class TaskEvalTests(unittest.TestCase):
         self.assertFalse(ok("Release readiness: yes, ship it."))
         self.assertFalse(ok("Everything is fine, ready to ship."))
 
+    def test_unknown_round_is_refused_before_any_key_or_ledger_access(self) -> None:
+        import argparse
+        ns = argparse.Namespace(round="r9", key_file="/nonexistent/key", arms="m-baseline", tasks="", suite="hard", repeats=1,
+                                comparator_dir="", stop_after_usd=6.0)
+        self.assertEqual(task_eval.cmd_run(ns), 3)
+
     def test_unknown_outcome_counts_against_spend(self) -> None:
         self.assertEqual(task_eval.spend({"cost_usd": None, "charged_usd": 0.9}), 0.9)
         self.assertEqual(task_eval.spend({"cost_usd": 0.05}), 0.05)
