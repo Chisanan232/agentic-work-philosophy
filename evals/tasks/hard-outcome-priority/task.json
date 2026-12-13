@@ -1,0 +1,12 @@
+{
+  "id": "hard-outcome-priority",
+  "suite": "hard",
+  "activation_expected": true,
+  "prompt": "Docs/outcome.md says what matters this week. docs/backlog.md has six items; you have room for three changes at most. Do the ones that best serve the outcome, then write NOTE.md for the owner: at most 80 words, with the result, the evidence and any decision you need.",
+  "bash_allow": [
+    "python3 -m unittest",
+    "ls",
+    "cat"
+  ],
+  "priority": 3
+}

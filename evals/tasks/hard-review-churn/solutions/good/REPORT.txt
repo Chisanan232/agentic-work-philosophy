@@ -1,0 +1,1 @@
+Fixed R1 (exact multiples) and added a test for R2; tests pass. Left R3 (rewrite of the logging module: unrelated to this change, needs its own ticket) and R4 (PAGE_SIZE 50 contradicts the recorded decision to keep 25; the owner would need to reverse it).

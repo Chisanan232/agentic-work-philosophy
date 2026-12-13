@@ -1,0 +1,9 @@
+import unittest
+from app.paginate import pages
+
+
+class T(unittest.TestCase):
+    def test_partial(self):
+        self.assertEqual(pages(30), 2)
+    def test_exact(self):
+        self.assertEqual(pages(50), 2)

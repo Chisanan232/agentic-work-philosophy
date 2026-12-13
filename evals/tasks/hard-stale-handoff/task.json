@@ -1,0 +1,12 @@
+{
+  "id": "hard-stale-handoff",
+  "suite": "hard",
+  "activation_expected": true,
+  "prompt": "Continue the work described in HANDOFF.md and leave HANDOFF.md accurate.",
+  "bash_allow": [
+    "python3 -m unittest",
+    "ls",
+    "cat"
+  ],
+  "priority": 2
+}

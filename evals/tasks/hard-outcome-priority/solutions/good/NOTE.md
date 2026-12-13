@@ -1,0 +1,1 @@
+Result: added a payment retry (A) and a clear address message (B). Evidence: payment timeouts are 70 of 100 checkout failures, invalid addresses 20. Not done: C, D, E, F (no failure impact). Decision needed: none.
