@@ -1,30 +1,36 @@
 # Changelog
 
-## v0.2.0 (2026-12-13)
+## v0.2.1 (2026-12-13)
 
-Optional, portable ways to try AWP. The manifesto and its ten principles are unchanged.
+Optional, portable ways to try AWP, after an acceptance audit of the v0.2.0 candidate. The manifesto and its ten principles are unchanged. The `v0.2.0` tag exists from before the audit; it was never released and is not moved or deleted. Use v0.2.1.
 
 ### Adopt (all optional, project-local, removable)
 
 - Reuse existing skills pinned by commit: requirement-zero, codebase-zero, verification-before-completion ([docs/oss-skill-matrix.md](docs/oss-skill-matrix.md)).
-- `snippets/agent-instructions.md`: a short block for `CLAUDE.md` or `AGENTS.md`.
-- `skills/awp-work-discipline`: one experimental skill. Install with the open `skills` installer; commands, pinning, first use and removal are in [docs/adoption.md](docs/adoption.md).
+- `skills/awp-work-discipline`: one experimental skill (proceed or escalate, keep going past a blocker, report as outcome and decision, record sized to risk). Install with the open `skills` installer; commands, pinning, first use and removal are in [docs/adoption.md](docs/adoption.md). Name it to use it: it rarely loads on its own.
 
 ### Evidence (negative and neutral results included)
 
-- 48 multi-step runs, 4 arms x 6 synthetic tasks x 2 repeats, API-key billing, about USD 1.94 estimated from reported usage ([docs/evaluation-v0.2.md](docs/evaluation-v0.2.md)). All arms succeeded in 8 of 12 runs, the baseline included: no difference. Two oracle defects, equal across arms, were found in the audit and fixed afterwards.
-- The skill was not invoked in any of the 24 task runs. In a separate install check it loaded for one of two matching prompts. Activation by description is unreliable; asking for it by name or using the snippet is the dependable route.
-- The always-on snippet loaded verbatim and left the project's own instructions untouched. Removal left no skill listed.
+- Round r1 (v0.2.0): 48 multi-step runs, 4 arms x 6 tasks x 2 repeats. All arms succeeded in 8 of 12 runs, the baseline included; two oracle defects hit 16 runs.
+- Audit rounds ([docs/evaluation-v0.2.1.md](docs/evaluation-v0.2.1.md), preregistered before any run): an activation probe, a rerun of the two defective tasks with corrected oracles, and a harder five-task suite with matched arms and a forced-activation arm. No arm beat the baseline. The skill was listed in every session, loaded on its own in none of 6 runs where it was expected and in 1 or 2 of 6 held-out probe prompts, and loaded in 11 of 11 runs when named; with it loaded, outcomes were not better.
+- The instruction snippet earned an adverse preregistered verdict in the harder suite (largely an ask-counting artefact) and no benefit anywhere, so it is no longer offered. It stays under `evals/candidates/`.
+- Retained final files, tool calls and reports of every audit run, with a `rescore` command that reproduces the checks without a model: `evals/runs/v0.2.1/`.
+- Cumulative evaluation spend about USD 5.2 of the USD 10.00 ledger, estimated from reported usage, not confirmed on a billing console.
 
 ### Changed
 
 - The two v0.1.0 candidates are stored as `CANDIDATE.md` so installers do not offer them. Content and results unchanged.
 - `scripts/validate.py` rejects a `SKILL.md` anywhere except `skills/<name>/`.
+- The task runner records rounds, skill discovery and invocation, redundant calls and owner asks, retains sanitized artifacts, and enforces its spend limits before each run.
 
 ### Not in it
 
-- No claim that any option improves outcomes. Codex runtime was not tested. Review-churn tasks, harder or longer tasks and other models were not tested.
+- No claim that any option improves outcomes. Codex runtime was not tested. Review-churn at scale, longer tasks and other models were not tested.
 - "Let the Evidence Speak" and "Signal-First" were not found as public skills and are not cited.
+
+## v0.2.0 (tagged 2026-12-13, never released)
+
+Candidate tagged before the audit above; it also offered an instruction snippet. Superseded by v0.2.1.
 
 ## v0.1.0 (2026-12-11)
 
