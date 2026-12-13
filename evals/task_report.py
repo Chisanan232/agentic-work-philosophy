@@ -9,6 +9,7 @@ from pathlib import Path
 CANDIDATES = ("snippet", "skill", "composition")
 MATCHED = ("m-snippet", "m-skill-auto", "m-skill-forced")
 ADV_MARGIN, HARM_MARGIN, COST_FACTOR, CEILING = 3, 2, 1.5, 0.9
+FORCED_MIN_RATE = 0.7   # a forced arm whose runs mostly did not invoke the skill did not test the skill
 
 
 def load(path: Path) -> list[dict]:
@@ -23,7 +24,7 @@ def load(path: Path) -> list[dict]:
 
 def valid(row: dict) -> bool:
     # Errored runs stay in (counted as failures); only a run with no cost or a wrong key source is invalid.
-    return isinstance(row.get("cost_usd"), (int, float)) and row.get("api_key_source") == "ANTHROPIC_API_KEY"
+    return isinstance(row.get("cost_usd"), (int, float)) and row.get("api_key_source") == "ANTHROPIC_API_KEY" and not row.get("uncertain")
 
 
 def arm_stats(rows: list[dict]) -> dict:
@@ -51,7 +52,7 @@ def classify(cand: dict, base: dict) -> str:
     return "HARM"
 
 
-DISPOSITION = {"ADVANTAGE": "RETAIN (small-sample evidence)", "NEUTRAL": "EXPERIMENTAL (opt-in; no distinguishable effect)",
+DISPOSITION = {"UNTESTED": "EXPERIMENTAL (UNTESTED)", "ADVANTAGE": "EXPERIMENTAL (signal, unreplicated; n is too small to retain on one round)", "NEUTRAL": "EXPERIMENTAL (opt-in; no distinguishable effect)",
                "HARM": "OMIT", "NO_DATA": "DEFERRED"}
 
 
@@ -73,6 +74,10 @@ def analyse(rows: list[dict], baseline: str = "baseline", candidates: tuple[str,
     if comp.get("n") and skill.get("n") and verdict.get("skill") != "HARM" and comp["success"] * skill["n"] / comp["n"] >= skill["success"] + 2:
         note.append("composition of existing skills outperforms the native skill by 2 or more successes: native skill is REDUNDANT with reuse (CONSOLIDATE)")
     activation = {}
+    forced = [r for r in ok if r["arm"] == "m-skill-forced"]
+    if forced and sum(bool(r.get("skill_invoked")) for r in forced) / len(forced) < FORCED_MIN_RATE:
+        verdict["m-skill-forced"] = "UNTESTED"
+        disp["m-skill-forced"] = "EXPERIMENTAL (UNTESTED: the skill was invoked in under 70% of forced runs)"
     for a in ok and sorted({r["arm"] for r in ok}):
         exp = [r for r in ok if r["arm"] == a and r.get("activation_expected")]
         if a in ("skill", "composition", "m-skill-auto", "m-skill-forced") and exp:

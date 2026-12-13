@@ -38,6 +38,8 @@ ALL_ARMS = ARMS + MATCHED_ARMS
 RUNS_DIR = ROOT / "evals" / "runs"
 ROUND_DIRS = (RUNS_DIR / "v0.2.0", RUNS_DIR / "v0.2.1")
 MAX_ARTIFACT_BYTES = 20_000
+ROUND_CAPS = {"r1": 6.0, "r2": 1.0, "r3": 3.0}   # preregistered per-round limits (docs/evaluation-v0.2.1.md); other round names are refused
+PROBE_ROWS = RUNS_DIR / "v0.2.1" / "activation-probe-rows.jsonl"
 COMPARATOR_PINS = [
     ("Chisanan232/requirement-zero@f8464c71b97935d65b252beeef22381b3715c6af", ["requirement-zero", "codebase-zero"]),
     ("obra/superpowers@22f0b463e7a5e579904dd6211a520321035526f7", ["verification-before-completion"]),
@@ -62,7 +64,17 @@ def load_tasks(only: list[str] | None = None, suite: str = "all") -> list[dict]:
     return out
 
 
-def limit_reached(total_spent: float, round_spent: float, stop_after: float, round_cap: float, per_run: float = PER_RUN_BUDGET) -> bool:
+def spend(row: dict) -> float:
+    """Reported cost, or the full reservation when the outcome or cost is unknown."""
+    c = row.get("cost_usd")
+    return float(c) if isinstance(c, (int, float)) else float(row.get("charged_usd") or 0)
+
+
+def forced_check_passed() -> bool:
+    return any(x.get("split") == "forced_check" and x.get("invoked") for x in read_rows(PROBE_ROWS))
+
+
+def limit_reached(total_spent: float, round_spent: float, stop_after: float, round_cap: float, per_run: float = RESERVE_PER_RUN) -> bool:
     """True if the worst case of one more run could pass the cumulative or the per-round limit."""
     return total_spent + per_run > stop_after or round_spent + per_run > round_cap
 
@@ -72,7 +84,7 @@ def task_spend_total() -> float:
     total = 0.0
     for d in ROUND_DIRS:
         for f in d.glob("*rows.jsonl"):
-            total += sum((r.get("cost_usd") or 0) for r in read_rows(f))
+            total += sum(spend(r) for r in read_rows(f))
     return total
 
 
@@ -259,7 +271,9 @@ def read_rows(path: Path) -> list[dict]:
 
 
 def planned(tasks: list[dict], arms: list[str], repeats: int) -> list[tuple[dict, str, int]]:
-    return [(t, a, r) for r in range(repeats) for t in tasks for a in arms]
+    """Whole tasks in priority order (so a cap or a size cut drops whole tasks); arm order reverses on odd repeats."""
+    ordered = sorted(tasks, key=lambda t: (t.get("priority", 99), t["id"]))
+    return [(t, a, r) for t in ordered for r in range(repeats) for a in (arms if r % 2 == 0 else arms[::-1])]
 
 
 def cmd_plan(args: argparse.Namespace) -> int:
@@ -296,7 +310,13 @@ def cmd_run(args: argparse.Namespace) -> int:
         print(f"BLOCKED: {exc}")
         return 3
     rnd = args.round
-    out = Path(args.rows) if args.rows else (RUNS_DIR / ("v0.2.0" if rnd == "r1" else "v0.2.1") / ("task-rows.jsonl" if rnd == "r1" else f"{rnd}-rows.jsonl"))
+    if rnd not in ROUND_CAPS:
+        print(f"BLOCKED: round {rnd!r} is not preregistered; known rounds: {sorted(ROUND_CAPS)}")
+        return 3
+    out = RUNS_DIR / ("v0.2.0" if rnd == "r1" else "v0.2.1") / ("task-rows.jsonl" if rnd == "r1" else f"{rnd}-rows.jsonl")
+    if "m-skill-forced" in args.arms.split(",") and not forced_check_passed():
+        print("BLOCKED: the forced-activation mechanism check has not passed (run activation_probe.py first); the forced arm is not run")
+        return 3
     out.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if out.exists():
@@ -307,13 +327,13 @@ def cmd_run(args: argparse.Namespace) -> int:
             except (ValueError, KeyError):
                 continue
     cdir = Path(args.comparator_dir) if args.comparator_dir else None
-    round_start = sum((r.get("cost_usd") or 0) for r in read_rows(out))
+    round_start = sum(spend(r) for r in read_rows(out))
     for task, arm, rep in planned(load_tasks(args.tasks.split(",") if args.tasks else None, args.suite), args.arms.split(","), args.repeats):
         if (task["id"], arm, rep) in done:
             continue
         # Hard stop before the call: the cumulative task-evaluation limit and this round's limit include the worst case of the next run.
-        if limit_reached(task_spend_total(), sum((r.get("cost_usd") or 0) for r in read_rows(out)) - round_start, args.stop_after_usd, args.round_cap_usd):
-            print(f"STOP: next run could pass the task-evaluation limit (cumulative USD {task_spend_total():.2f} of {args.stop_after_usd:.2f}) or this round's limit USD {args.round_cap_usd:.2f}")
+        if limit_reached(task_spend_total(), sum(spend(r) for r in read_rows(out)) - round_start, args.stop_after_usd, ROUND_CAPS[rnd]):
+            print(f"STOP: next run could pass the task-evaluation limit (cumulative USD {task_spend_total():.2f} of {args.stop_after_usd:.2f}) or this round's limit USD {ROUND_CAPS[rnd]:.2f}")
             return 0
         try:
             rid = ledger.reserve(RESERVE_PER_RUN, f"task/{task['id']}/{arm}/{rep}", downstream=True)
@@ -324,7 +344,9 @@ def cmd_run(args: argparse.Namespace) -> int:
             row = run_one(task, arm, key, cdir, rnd, rep)
         except Exception:  # noqa: BLE001 - outcome unknown: keep the reservation as spent
             ledger.hold_uncertain(rid)
-            print(f"{task['id']}/{arm}/{rep}: failed with unknown outcome; reservation held as spent")
+            with out.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"round": rnd, "task": task["id"], "arm": arm, "rep": rep, "uncertain": True, "charged_usd": RESERVE_PER_RUN, "success": False}) + "\n")
+            print(f"{task['id']}/{arm}/{rep}: failed with unknown outcome; reservation held as spent and counted against the limits")
             return 5
         row["rep"] = rep
         cost = row.get("cost_usd")
@@ -332,6 +354,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             ledger.hold_uncertain(rid)
             print(f"{task['id']}/{arm}/{rep}: no cost reported; reservation held as spent")
             row["cost_usd"] = None
+            row["charged_usd"] = RESERVE_PER_RUN
         else:
             ledger.commit(rid, float(cost), row.get("usage") or {}, {"role": "task-eval", "task": task["id"], "arm": arm, "rep": rep})
         with out.open("a", encoding="utf-8") as fh:
@@ -373,6 +396,10 @@ def cmd_rescore(args: argparse.Namespace) -> int:
             print(f"missing artifacts: {art.name}")
             diffs += 1
             continue
+        if (art / "truncated.txt").read_text(encoding="utf-8").strip():
+            print(f"NOT RESCORABLE (files over the size cap were not kept): {art.name}")
+            diffs += 1
+            continue
         with tempfile.TemporaryDirectory() as tmp:
             orig, proj = reconstruct(r["task"], art, Path(tmp))
             calls = [l for l in (art / "tool_calls.txt").read_text(encoding="utf-8").splitlines() if l]
@@ -399,8 +426,7 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--comparator-dir", default="")
             p.add_argument("--round", default="r1")
             p.add_argument("--stop-after-usd", type=float, default=6.0, help="cumulative task-evaluation limit across all rounds")
-            p.add_argument("--round-cap-usd", type=float, default=6.0, help="limit for this round alone")
-            p.add_argument("--rows", default="")
+
         p.set_defaults(fn=fn)
     p = sub.add_parser("prepare-comparator")
     p.add_argument("--dir", required=True)

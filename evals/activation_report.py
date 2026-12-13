@@ -30,7 +30,7 @@ def decide(s: dict) -> str:
 
 
 def main(path: Path) -> int:
-    rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    rows = [r for r in (json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()) if not r.get("uncertain")]
     s = summarize(rows)
     for v, d in s.items():
         print(f"{v:8} sha={d['sha']} listed in every run={d['listed_all']} dev={d['dev'][0]}/{d['dev'][1]} holdout={d['holdout'][0]}/{d['holdout'][1]} control false activations={d['control_false'][0]}/{d['control_false'][1]}")

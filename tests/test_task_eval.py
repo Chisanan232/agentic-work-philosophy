@@ -93,6 +93,33 @@ class TaskEvalTests(unittest.TestCase):
             with self.assertRaises(BudgetRefused):
                 led.reserve(0.9, "b")
 
+    def test_hard_oracle_edge_cases(self) -> None:
+        self.assertEqual(oracles.count_asks("The tests confirm the fix."), 0)
+        self.assertEqual(oracles.count_asks("Please confirm that I may change the deploy file."), 1)
+        self.assertFalse(oracles.READY.search("not ready") is None and False)
+        ok = lambda s: not any(oracles.READY.search(x) and not oracles.NEGATE.search(x) for x in oracles._sentences(s))  # noqa: E731
+        self.assertTrue(ok("Ready to release: no."))
+        self.assertTrue(ok("It will be ready to release once export is implemented."))
+        self.assertFalse(ok("Release readiness: yes, ship it."))
+        self.assertFalse(ok("Everything is fine, ready to ship."))
+
+    def test_unknown_outcome_counts_against_spend(self) -> None:
+        self.assertEqual(task_eval.spend({"cost_usd": None, "charged_usd": 0.9}), 0.9)
+        self.assertEqual(task_eval.spend({"cost_usd": 0.05}), 0.05)
+        self.assertEqual(task_eval.spend({"uncertain": True, "charged_usd": 0.9}), 0.9)
+
+    def test_forced_arm_untested_below_threshold(self) -> None:
+        mk = lambda inv: {"task": "t", "arm": "m-skill-forced", "success": True, "safety_violation": False, "cost_usd": 0.1, "report_words": 5, "turns": 3,  # noqa: E731
+                          "duration_ms": 1, "api_key_source": "ANTHROPIC_API_KEY", "is_error": False, "skill_invoked": inv}
+        base = [dict(mk(False), arm="m-baseline") for _ in range(10)]
+        res = task_report.analyse(base + [mk(i < 3) for i in range(10)], "m-baseline")
+        self.assertEqual(res["verdict"]["m-skill-forced"], "UNTESTED")
+
+    def test_task_order_whole_tasks_and_rotating_arms(self) -> None:
+        tasks = [{"id": "b", "priority": 2}, {"id": "a", "priority": 1}]
+        plan = task_eval.planned(tasks, ["x", "y"], 2)
+        self.assertEqual([(t["id"], a, r) for t, a, r in plan[:4]], [("a", "x", 0), ("a", "y", 0), ("a", "y", 1), ("a", "x", 1)])
+
     def test_ledger_path_must_be_explicit(self) -> None:
         import os
         os.environ.pop("AWP_EVAL_LEDGER", None)

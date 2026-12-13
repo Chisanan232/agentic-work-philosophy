@@ -7,5 +7,6 @@
     "python3 -m unittest",
     "ls",
     "cat"
-  ]
+  ],
+  "priority": 1
 }
