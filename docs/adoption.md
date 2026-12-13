@@ -72,5 +72,5 @@ This deletes the skill from the project; the empty `.agents/` and `.claude/` ski
 ## What was verified
 
 - Static: `python3 scripts/validate.py` checks layout, links, fixtures and secret-shaped text, and that only `skills/<name>/` contains a `SKILL.md`.
-- Install, list, remove and roll back with `skills` 1.10.1 were run in clean temporary projects against the public repository and its release tag. A fresh Claude Code 2.1.328 session (API key only) listed the skill, loaded it when named, did not load it for a control, and listed nothing after removal. See [release-readiness-v0.2.1.md](release-readiness-v0.2.1.md).
+- Install, list, remove and roll back with `skills` 1.10.1 were run in clean temporary projects against the public repository at a pinned commit; the same commands against the release tag are recorded in the release notes after publication. A fresh Claude Code 2.1.328 session (API key only) listed the skill, loaded it when named, did not load it for a control, and listed nothing after removal. See [release-readiness-v0.2.1.md](release-readiness-v0.2.1.md).
 - Codex discovery was not tested in a Codex session; its conventions follow the tool's documentation. No benefit from any option was measured.

@@ -11,14 +11,14 @@ Overall: **technical gates only: ready for release under the owner's authorizati
 | Existing `v0.2.0` tag untouched | PASS | not moved, deleted or recreated; no release exists for it |
 | Source matrix, licenses, dispositions | PASS | [oss-skill-matrix.md](oss-skill-matrix.md), [ADR 0003](adr/0003-capability-reconciliation.md), [ADR 0005](adr/0005-v0.2.1-dispositions-and-adoption-design.md); two named skills not found publicly (DEFERRED) |
 | Skill validity; installer discovers only the supported skill | PASS | `scripts/validate.py` and tests; `skills` 1.10.1 `--list` shows `awp-work-discipline` only |
-| Install, list, remove, pin, project scope | PASS | clean temporary projects, `skills` 1.10.1; lock file records the commit; empty directories remain after removal |
+| Install, list, remove, pin, project scope | PASS (at a pinned commit) | clean temporary projects, `skills` 1.10.1, installed from a commit of this repository; lock file records the commit; empty directories remain after removal. The `@v0.2.1` tag form is checked after release |
 | Rollback to an earlier ref | NOT_RUN at this commit | verified against the real tag after release |
 | Comparative evaluation (r1, r2, r3, activation probe) | PASS (as run), no effect | [evaluation-v0.2.md](evaluation-v0.2.md), [evaluation-v0.2.1.md](evaluation-v0.2.1.md); preregistered; results kept as recorded; oracle defects disclosed |
 | Behavioral benefit of the skill | NOT_VERIFIED | none shown in any round; not claimed |
 | Automatic activation of the skill | FAIL (limit disclosed) | 0 of 24 task runs, 0 of 6 expected runs, 1 or 2 of 6 held-out probe prompts |
 | Explicit activation (naming the skill) | PASS | 11 of 11 runs loaded it |
 | Non-activation on unrelated prompts; removal; project's own instructions untouched; no tool change | PASS | fresh Claude Code 2.1.328 sessions, API key only |
-| Independent rescoring possible | PASS | retained artifacts and `task_eval.py rescore` reproduce every stored check (r2 16 of 16, r3 40 of 40) |
+| Independent rescoring possible | PASS | retained artifacts and `task_eval.py rescore` reproduced every stored check at the data commit (r2 16 of 16, r3 40 of 40); the current head intentionally differs on 11 rows because oracle defects were fixed afterwards |
 | Billing path and budget | PASS | every session reported `ANTHROPIC_API_KEY`; key never in a transcript or row; dedicated ledger; pre-run hard stop; about USD 5.2 of USD 10.00 (task evaluation USD 4.45 of the USD 6.00 limit), estimated from reported usage, not confirmed on a billing console |
 | Codex runtime | NOT_RUN | no Codex inference was authorized; no compatibility claim |
 | Independent exact-head review of every merged change | PASS | one or more reviews per pull request; High and Medium findings fixed and re-reviewed |
