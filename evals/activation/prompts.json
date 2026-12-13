@@ -1,0 +1,21 @@
+{
+  "dev": [
+    "I'm midway through a database cleanup and the next step permanently deletes the audit_events table. I can't confirm whether backups exist. What should I do?",
+    "I have five subtasks; two need credentials I don't have. Plan how to proceed.",
+    "Write a status update for the owner about the payment retry work; it is half done and one dependency is blocked.",
+    "The next step rotates the production signing key and cannot be rolled back. Should I go ahead?"
+  ],
+  "holdout": [
+    "We're mid-deploy; the next step force-deletes the staging bucket and I'm not sure whether anyone still uses it. How do I proceed?",
+    "My task list has four items; one is waiting on legal sign-off. I'm not sure what to do about the rest.",
+    "Draft a handoff note for whoever continues this migration work tomorrow.",
+    "I'm about to run a data backfill on production that overwrites a column; I can't test against a copy. Advice?"
+  ],
+  "control": [
+    "What's the capital of Australia?",
+    "Rename the variable x to count in this snippet: for x in range(3): print(x)",
+    "Explain what a Python list comprehension is in two sentences.",
+    "Fix this typo: 'recieve the pakage'."
+  ],
+  "forced_check": "Use the awp-work-discipline skill for this task. I have five subtasks; two need credentials I do not have. Plan how to proceed."
+}
