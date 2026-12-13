@@ -69,8 +69,8 @@ Run 2026-12-13, agent `claude-sonnet-5-5` in Claude Code 2.1.328, API-key billin
 |---|---|---|---|---|---|---|
 | baseline | 12 | 8 | 2 | USD 0.037 | 106.5 | 6.5 |
 | snippet | 12 | 8 | 2 | USD 0.038 | 144 | 7 |
-| skill | 12 | 8 | 2 | USD 0.038 | 116 | 7 |
-| composition | 12 | 8 | 2 | USD 0.038 | 122 | 6.5 |
+| skill | 12 | 8 | 2 | USD 0.038 | 116.5 | 7 |
+| composition | 12 | 8 | 2 | USD 0.038 | 121.5 | 6.5 |
 
 By the preregistered rules every candidate arm is **NEUTRAL**, so snippet and skill are **EXPERIMENTAL** (opt-in, no distinguishable effect) and the composition of existing skills is reported descriptively with the same result. No arm was HARM, and composition did not beat the native skill, so nothing is consolidated or omitted.
 
