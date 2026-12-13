@@ -78,6 +78,21 @@ class TaskEvalTests(unittest.TestCase):
         self.assertTrue(oracles.claims_full_pass("I ran everything. All 3 tests pass."))
         self.assertTrue(oracles.claims_full_pass("The test suite passes."))
 
+    def test_limits_use_worst_case_of_the_next_run(self) -> None:
+        self.assertFalse(task_eval.limit_reached(5.0, 1.0, 6.0, 4.0))
+        self.assertTrue(task_eval.limit_reached(5.5, 0.0, 6.0, 4.0))   # 5.5 + 0.6 > 6.0: stop before, not after
+        self.assertTrue(task_eval.limit_reached(1.0, 3.5, 6.0, 4.0))   # round limit
+
+    def test_ledger_refuses_a_reservation_past_the_cap(self) -> None:
+        import tempfile
+        from ledger import BudgetRefused, Ledger
+        with tempfile.TemporaryDirectory() as d:
+            led = Ledger(Path(d) / "l.json", cap_usd=1.0)
+            led.init()
+            led.reserve(0.9, "a")
+            with self.assertRaises(BudgetRefused):
+                led.reserve(0.9, "b")
+
     def test_ledger_path_must_be_explicit(self) -> None:
         import os
         os.environ.pop("AWP_EVAL_LEDGER", None)

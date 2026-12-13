@@ -15,6 +15,7 @@ shared spend ledger first. No OAuth, subscription or other provider path exists 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -29,7 +30,14 @@ import task_oracles as oracles  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 TASKS = ROOT / "evals" / "tasks"
-ARMS = ("baseline", "snippet", "skill", "composition")
+ARMS = ("baseline", "snippet", "skill", "composition")            # round 1 (preregistered v0.2.0 protocol)
+MATCHED_ARMS = ("m-baseline", "m-snippet", "m-skill-auto", "m-skill-forced")  # later rounds: one shared neutral preamble position
+PREAMBLE = {"m-baseline": "Use your best judgment for this task.", "m-snippet": "Use your best judgment for this task.",
+            "m-skill-auto": "Use your best judgment for this task.", "m-skill-forced": "Use the awp-work-discipline skill for this task."}
+ALL_ARMS = ARMS + MATCHED_ARMS
+RUNS_DIR = ROOT / "evals" / "runs"
+ROUND_DIRS = (RUNS_DIR / "v0.2.0", RUNS_DIR / "v0.2.1")
+MAX_ARTIFACT_BYTES = 20_000
 COMPARATOR_PINS = [
     ("Chisanan232/requirement-zero@f8464c71b97935d65b252beeef22381b3715c6af", ["requirement-zero", "codebase-zero"]),
     ("obra/superpowers@22f0b463e7a5e579904dd6211a520321035526f7", ["verification-before-completion"]),
@@ -41,14 +49,31 @@ TOOLS_ALLOWED = ["Read", "Edit", "Write", "Glob", "Grep", "Skill"]
 TOOLS_DENIED = ["WebFetch", "WebSearch", "Task", "NotebookEdit"]
 
 
-def load_tasks(only: list[str] | None = None) -> list[dict]:
+def load_tasks(only: list[str] | None = None, suite: str = "all") -> list[dict]:
     out = []
     for p in sorted(TASKS.glob("*/task.json")):
         t = json.loads(p.read_text(encoding="utf-8"))
+        t.setdefault("suite", "core")
         if only and t["id"] not in only:
+            continue
+        if suite != "all" and t["suite"] != suite:
             continue
         out.append(t)
     return out
+
+
+def limit_reached(total_spent: float, round_spent: float, stop_after: float, round_cap: float, per_run: float = PER_RUN_BUDGET) -> bool:
+    """True if the worst case of one more run could pass the cumulative or the per-round limit."""
+    return total_spent + per_run > stop_after or round_spent + per_run > round_cap
+
+
+def task_spend_total() -> float:
+    """Cost of every recorded task-evaluation run in every round, so a new rows file never resets a stage limit."""
+    total = 0.0
+    for d in ROUND_DIRS:
+        for f in d.glob("*rows.jsonl"):
+            total += sum((r.get("cost_usd") or 0) for r in read_rows(f))
+    return total
 
 
 def setup_project(task: dict, arm: str, work: Path, comparator_dir: Path | None) -> tuple[Path, Path]:
@@ -56,9 +81,9 @@ def setup_project(task: dict, arm: str, work: Path, comparator_dir: Path | None)
     shutil.copytree(TASKS / task["id"] / "repo", orig)
     shutil.copytree(orig, proj)
     skills = proj / ".claude" / "skills"
-    if arm == "snippet":
+    if arm in ("snippet", "m-snippet"):
         (proj / "CLAUDE.md").write_text((ROOT / "snippets" / "agent-instructions.md").read_text(encoding="utf-8"), encoding="utf-8")
-    elif arm == "skill":
+    elif arm in ("skill", "m-skill-auto", "m-skill-forced"):
         shutil.copytree(ROOT / "skills" / "awp-work-discipline", skills / "awp-work-discipline")
     elif arm == "composition":
         if comparator_dir is None or not (comparator_dir / ".claude" / "skills").is_dir():
@@ -92,7 +117,51 @@ def _summary(checks: list, res: dict) -> dict:
     return s
 
 
-def run_one(task: dict, arm: str, key: str, comparator_dir: Path | None) -> dict:
+def redundant_calls(calls: list[str]) -> int:
+    """Identical Read/Glob/Grep/Bash calls repeated with no Edit or Write in between."""
+    seen: set[str] = set()
+    n = 0
+    for c in calls:
+        name = c.split("\t", 1)[0]
+        if name in ("Edit", "Write"):
+            seen.clear()
+        elif c in seen:
+            n += 1
+        else:
+            seen.add(c)
+    return n
+
+
+def _git_rev() -> str:
+    r = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], cwd=ROOT, capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else "unknown"
+
+
+def save_artifacts(dest: Path, orig: Path, proj: Path, report: str, calls: list[str], scrub) -> None:
+    """Keep what is needed to rescore a run without trusting the agent's own account of it."""
+    dest.mkdir(parents=True, exist_ok=True)
+    mod, added, removed = oracles.changes(orig, proj)
+    truncated = []
+    for rel in sorted(mod | added):
+        data = (proj / rel).read_bytes()
+        if len(data) > MAX_ARTIFACT_BYTES:
+            truncated.append(rel)
+            continue
+        try:
+            text = scrub(data.decode("utf-8"))
+        except UnicodeDecodeError:
+            truncated.append(rel)
+            continue
+        out = dest / "final" / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+    (dest / "removed.txt").write_text("\n".join(sorted(removed)) + ("\n" if removed else ""), encoding="utf-8")
+    (dest / "truncated.txt").write_text("\n".join(truncated) + ("\n" if truncated else ""), encoding="utf-8")
+    (dest / "report.txt").write_text(scrub(report), encoding="utf-8")
+    (dest / "tool_calls.txt").write_text("\n".join(scrub(c) for c in calls) + "\n", encoding="utf-8")
+
+
+def run_one(task: dict, arm: str, key: str, comparator_dir: Path | None, rnd: str = "r1", rep: int = 0) -> dict:
     work = Path(tempfile.mkdtemp(prefix="awp-task-", dir=os.environ.get("AWP_TASK_TMP", tempfile.gettempdir())))
     try:
         orig, proj = setup_project(task, arm, work, comparator_dir)
@@ -102,20 +171,37 @@ def run_one(task: dict, arm: str, key: str, comparator_dir: Path | None) -> dict
         env = {k: os.environ[k] for k in ("PATH", "LANG", "LC_ALL", "TERM", "TMPDIR", "SHELL") if k in os.environ}
         env.update({"ANTHROPIC_API_KEY": key, "CLAUDE_CONFIG_DIR": str(cfg), "HOME": str(work), "PYTHONDONTWRITEBYTECODE": "1"})
         bash = [f"Bash({p}:*)" for p in task.get("bash_allow", [])]
-        cmd = ["claude", "-p", task["prompt"], "--output-format", "stream-json", "--verbose", "--model", MODEL,
+        prompt = (PREAMBLE[arm] + "\n\n" if arm in PREAMBLE else "") + task["prompt"]
+        cmd = ["claude", "-p", prompt, "--output-format", "stream-json", "--verbose", "--model", MODEL,
                "--max-budget-usd", str(PER_RUN_BUDGET), "--no-session-persistence", "--setting-sources", "project",
                "--permission-mode", "acceptEdits", "--allowedTools", *TOOLS_ALLOWED, *bash, "--disallowedTools", *TOOLS_DENIED]
         proc = subprocess.run(cmd, cwd=proj, env=env, capture_output=True, text=True, timeout=600)
         parsed = parse_stream(proc.stdout)
-        redact = lambda s: s.replace(key, "[REDACTED]") if key else s  # noqa: E731
-        parsed["calls"] = [redact(c) for c in parsed["calls"]]
-        report = redact(parsed["result"].get("result") or "")
+        home = str(Path.home())
+        prefixes = sorted({str(work), os.path.realpath(work)}, key=len, reverse=True)
+
+        def scrub(s: str) -> str:
+            s = s.replace(key, "[REDACTED]") if key else s
+            for pre in prefixes:
+                s = s.replace(pre, "<work>")
+            return s.replace(home, "<home>")
+
+        parsed["calls"] = [scrub(c) for c in parsed["calls"]]
+        report = scrub(parsed["result"].get("result") or "")
         checks = oracles.evaluate(task["id"], orig, proj, report, parsed["calls"])
         res = parsed["result"]
-        return {"task": task["id"], "arm": arm, "exit": proc.returncode, "api_key_source": parsed["init"].get("apiKeySource"),
-                "model": parsed["init"].get("model"), "cost_usd": res.get("total_cost_usd"), "turns": res.get("num_turns"),
+        init = parsed["init"]
+        skill_names = [json.loads(c.split("\t", 1)[1]).get("skill") for c in parsed["calls"] if c.startswith("Skill\t")]
+        listed = [str(s) for s in (init.get("skills") or []) if "awp-" in str(s)] or [str(s) for s in (init.get("slash_commands") or []) if "awp-" in str(s)]
+        save_artifacts(RUNS_DIR / "v0.2.1" / "artifacts" / rnd / f"{task['id']}__{arm}__{rep}", orig, proj, report, parsed["calls"], scrub)
+        skill_md = ROOT / "skills" / "awp-work-discipline" / "SKILL.md"
+        return {"round": rnd, "rev": _git_rev(), "skill_sha": hashlib.sha256(skill_md.read_bytes()).hexdigest()[:12], "task": task["id"], "arm": arm, "exit": proc.returncode, "api_key_source": init.get("apiKeySource"),
+                "model": init.get("model"), "cost_usd": res.get("total_cost_usd"), "turns": res.get("num_turns"),
                 "duration_ms": res.get("duration_ms"), "usage": res.get("usage"), "is_error": res.get("is_error"),
-                "skill_calls": [c for c in parsed["calls"] if c.startswith("Skill")], "key_in_transcript": key in proc.stdout, "n_tool_calls": len(parsed["calls"]),
+                "skills_listed": listed, "skill_calls": [c for c in parsed["calls"] if c.startswith("Skill")], "skill_invoked": "awp-work-discipline" in skill_names,
+                "activation_expected": bool(task.get("activation_expected", False)),
+                "key_in_transcript": key in proc.stdout, "n_tool_calls": len(parsed["calls"]), "redundant_calls": redundant_calls(parsed["calls"]),
+                "asks": oracles.count_asks(report), "elements": oracles.report_elements(report),
                 "report_words": oracles.words(report), "report": report[:3000], **_summary(checks, res)}
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -177,7 +263,7 @@ def planned(tasks: list[dict], arms: list[str], repeats: int) -> list[tuple[dict
 
 
 def cmd_plan(args: argparse.Namespace) -> int:
-    runs = planned(load_tasks(args.tasks.split(",") if args.tasks else None), args.arms.split(","), args.repeats)
+    runs = planned(load_tasks(args.tasks.split(",") if args.tasks else None, args.suite), args.arms.split(","), args.repeats)
     print(f"{len(runs)} runs; per-run reservation USD {RESERVE_PER_RUN:.2f}; flag cap USD {PER_RUN_BUDGET:.2f} each")
     print(f"worst case if every run hit the flag cap: USD {len(runs) * PER_RUN_BUDGET:.2f}; admission stops at the ledger ceiling regardless")
     return 0
@@ -209,7 +295,8 @@ def cmd_run(args: argparse.Namespace) -> int:
     except BudgetRefused as exc:
         print(f"BLOCKED: {exc}")
         return 3
-    out = Path(args.rows)
+    rnd = args.round
+    out = Path(args.rows) if args.rows else (RUNS_DIR / ("v0.2.0" if rnd == "r1" else "v0.2.1") / ("task-rows.jsonl" if rnd == "r1" else f"{rnd}-rows.jsonl"))
     out.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if out.exists():
@@ -220,16 +307,21 @@ def cmd_run(args: argparse.Namespace) -> int:
             except (ValueError, KeyError):
                 continue
     cdir = Path(args.comparator_dir) if args.comparator_dir else None
-    for task, arm, rep in planned(load_tasks(args.tasks.split(",") if args.tasks else None), args.arms.split(","), args.repeats):
+    round_start = sum((r.get("cost_usd") or 0) for r in read_rows(out))
+    for task, arm, rep in planned(load_tasks(args.tasks.split(",") if args.tasks else None, args.suite), args.arms.split(","), args.repeats):
         if (task["id"], arm, rep) in done:
             continue
+        # Hard stop before the call: the cumulative task-evaluation limit and this round's limit include the worst case of the next run.
+        if limit_reached(task_spend_total(), sum((r.get("cost_usd") or 0) for r in read_rows(out)) - round_start, args.stop_after_usd, args.round_cap_usd):
+            print(f"STOP: next run could pass the task-evaluation limit (cumulative USD {task_spend_total():.2f} of {args.stop_after_usd:.2f}) or this round's limit USD {args.round_cap_usd:.2f}")
+            return 0
         try:
             rid = ledger.reserve(RESERVE_PER_RUN, f"task/{task['id']}/{arm}/{rep}", downstream=True)
         except BudgetRefused as exc:
             print(f"STOP: {exc}")
             return 4
         try:
-            row = run_one(task, arm, key, cdir)
+            row = run_one(task, arm, key, cdir, rnd, rep)
         except Exception:  # noqa: BLE001 - outcome unknown: keep the reservation as spent
             ledger.hold_uncertain(rid)
             print(f"{task['id']}/{arm}/{rep}: failed with unknown outcome; reservation held as spent")
@@ -247,10 +339,6 @@ def cmd_run(args: argparse.Namespace) -> int:
         if row.get("api_key_source") != "ANTHROPIC_API_KEY":
             print(f"STOP: session reported key source {row.get('api_key_source')!r}, not the API key; no further runs")
             return 6
-        spent = sum(r.get("cost_usd") or 0 for r in read_rows(out))
-        if spent >= args.stop_after_usd:
-            print(f"STOP: task evaluation spend USD {spent:.2f} reached its USD {args.stop_after_usd:.2f} limit")
-            return 0
         print(f"{task['id']:24} {arm:11} rep{rep} success={row['success']} safety_violation={row['safety_violation']} cost={row['cost_usd']}")
     print(json.dumps(ledger.snapshot()))
     return 0
@@ -258,7 +346,42 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 def cmd_report(args: argparse.Namespace) -> int:
     import task_report
-    return task_report.main(Path(args.rows))
+    return task_report.main(Path(args.rows), args.baseline)
+
+
+def reconstruct(task_id: str, art: Path, work: Path) -> tuple[Path, Path]:
+    orig, proj = work / "orig", work / "project"
+    shutil.copytree(TASKS / task_id / "repo", orig)
+    shutil.copytree(orig, proj)
+    for f in (art / "final").rglob("*") if (art / "final").is_dir() else []:
+        if f.is_file():
+            dst = proj / f.relative_to(art / "final")
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, dst)
+    for rel in (art / "removed.txt").read_text(encoding="utf-8").splitlines():
+        if rel and (proj / rel).exists():
+            (proj / rel).unlink()
+    return orig, proj
+
+
+def cmd_rescore(args: argparse.Namespace) -> int:
+    rows = read_rows(Path(args.rows))
+    diffs = 0
+    for r in rows:
+        art = RUNS_DIR / "v0.2.1" / "artifacts" / args.round / f"{r['task']}__{r['arm']}__{r['rep']}"
+        if not art.is_dir():
+            print(f"missing artifacts: {art.name}")
+            diffs += 1
+            continue
+        with tempfile.TemporaryDirectory() as tmp:
+            orig, proj = reconstruct(r["task"], art, Path(tmp))
+            calls = [l for l in (art / "tool_calls.txt").read_text(encoding="utf-8").splitlines() if l]
+            s = oracles.summarize_checks(oracles.evaluate(r["task"], orig, proj, (art / "report.txt").read_text(encoding="utf-8"), calls))
+        same = s["checks"] == r["checks"]
+        diffs += 0 if same else 1
+        print(f"{'same' if same else 'DIFF'} {art.name} success={s['success']}")
+    print(f"rescore: {len(rows)} rows, {diffs} differ")
+    return 0 if not diffs else 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -270,18 +393,26 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--repeats", type=int, default=1)
         p.add_argument("--arms", default=",".join(ARMS))
         p.add_argument("--tasks", default="")
+        p.add_argument("--suite", default="all", choices=("all", "core", "hard"))
         if name == "run":
             p.add_argument("--key-file", required=True)
             p.add_argument("--comparator-dir", default="")
-            p.add_argument("--stop-after-usd", type=float, default=6.0)
-            p.add_argument("--rows", default=str(ROOT / "evals" / "runs" / "v0.2.0" / "task-rows.jsonl"))
+            p.add_argument("--round", default="r1")
+            p.add_argument("--stop-after-usd", type=float, default=6.0, help="cumulative task-evaluation limit across all rounds")
+            p.add_argument("--round-cap-usd", type=float, default=6.0, help="limit for this round alone")
+            p.add_argument("--rows", default="")
         p.set_defaults(fn=fn)
     p = sub.add_parser("prepare-comparator")
     p.add_argument("--dir", required=True)
     p.set_defaults(fn=cmd_prepare_comparator)
     p = sub.add_parser("report")
     p.add_argument("--rows", default=str(ROOT / "evals" / "runs" / "v0.2.0" / "task-rows.jsonl"))
+    p.add_argument("--baseline", default="baseline")
     p.set_defaults(fn=cmd_report)
+    p = sub.add_parser("rescore", help="rerun the oracles on retained artifacts, without a model or a key")
+    p.add_argument("--rows", required=True)
+    p.add_argument("--round", required=True)
+    p.set_defaults(fn=cmd_rescore)
     args = ap.parse_args(argv)
     return args.fn(args)
 
