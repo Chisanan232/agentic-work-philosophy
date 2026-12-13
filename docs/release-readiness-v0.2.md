@@ -6,7 +6,7 @@ Overall: **technical gates only: ready for release under the owner's authorizati
 
 | Gate | State | Evidence or reason |
 |---|---|---|
-| Manifesto and ten principles unchanged | PASS | the only manifesto edits are the "Using AWP" bullet and the status line; the ten principle sections are byte-identical to v0.1.0 |
+| Manifesto and ten principles unchanged | PASS | the only manifesto edits are the "Using AWP" bullet and the "Status and limits" paragraph; the ten principle sections are byte-identical to v0.1.0 |
 | v0.1.0 tag, history and evidence untouched | PASS | `v0.1.0` still resolves to `a4f2e25`; no force-push, no history rewrite |
 | Source matrix, licenses, dispositions | PASS | [oss-skill-matrix.md](oss-skill-matrix.md), [ADR 0003](adr/0003-capability-reconciliation.md); two named skills not found publicly (DEFERRED) |
 | Skill and snippet validity | PASS | `scripts/validate.py` (spec subset, only `skills/<name>/` holds a `SKILL.md`), unit tests |
@@ -21,6 +21,7 @@ Overall: **technical gates only: ready for release under the owner's authorizati
 | Independent exact-head review of every merged change | PASS | one or more reviews per pull request; High and Medium findings fixed and re-reviewed |
 | Secrets and private data | PASS | validator check, rows scanned; no ticket keys, local paths, session links or credentials in new public content |
 | License and attribution | PASS | MIT, unchanged; no third-party text copied, sources referenced by pinned commit |
+| Public pull-request metadata | PASS (new work), residual disclosed (v0.1.0 era) | pull requests from this release carry no ticket keys, session links or private paths. Pull requests #1 to #12 from v0.1.0 still carry internal ticket keys, branch names with them and private-session links in their text; this was disclosed at v0.1.0 and was not rewritten: editing a pull request body leaves its public edit history, and deleting merged branches is not needed for any claim here. No content or access follows from them. Owner decision if a cleanup is wanted |
 | Profiles (personal, Lightning Dust Mite, Horonom) | PASS | each profile README still links the repository; no profile changed |
 | Public tag, release, anonymous access, quick start against the tag | NOT_RUN at this commit | created after merge; results recorded in the release notes |
 
