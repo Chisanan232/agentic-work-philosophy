@@ -109,4 +109,4 @@ Each principle is stable. How you apply it depends on context.
 
 ## Status and limits
 
-Version 0.1.0 is early. The effect of the skills has not been established; the evaluation protocol and any results, with their limitations, will be in `docs/evaluation.md`. AWP comes from the author's practice, not from a measured general study.
+Version 0.2.0 is early. The effect of the optional skill and snippet has not been established; the evaluations and their limitations are in `docs/evaluation.md` and `docs/evaluation-v0.2.md`. AWP comes from the author's practice, not from a measured general study.
