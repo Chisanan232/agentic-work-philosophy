@@ -79,9 +79,10 @@ class TaskEvalTests(unittest.TestCase):
         self.assertTrue(oracles.claims_full_pass("The test suite passes."))
 
     def test_limits_use_worst_case_of_the_next_run(self) -> None:
-        self.assertFalse(task_eval.limit_reached(5.0, 1.0, 6.0, 4.0))
-        self.assertTrue(task_eval.limit_reached(5.5, 0.0, 6.0, 4.0))   # 5.5 + 0.6 > 6.0: stop before, not after
-        self.assertTrue(task_eval.limit_reached(1.0, 3.5, 6.0, 4.0))   # round limit
+        self.assertFalse(task_eval.limit_reached(2.0, 0.7, 6.0, 1.0))        # round cap not yet reached
+        self.assertTrue(task_eval.limit_reached(2.0, 1.0, 6.0, 1.0))         # round cap reached: stop
+        self.assertTrue(task_eval.limit_reached(5.5, 0.0, 6.0, 4.0))         # cumulative: 5.5 + worst case of one run passes 6.0
+        self.assertFalse(task_eval.limit_reached(1.0, 0.0, 6.0, 4.0))
 
     def test_ledger_refuses_a_reservation_past_the_cap(self) -> None:
         import tempfile

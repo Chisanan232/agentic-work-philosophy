@@ -31,7 +31,7 @@ One cumulative ledger (the existing v0.2.0 ledger, USD 10.00 cap). Spent before 
 | r2 | rerun of the two oracle-defect tasks, corrected oracles | USD 1.00 |
 | r3 | harder suite | USD 3.00 |
 
-The runner refuses to start a run if its worst case (the USD 0.90 reservation) would pass the cumulative task limit or the round cap, with the round caps fixed in code (`ROUND_CAPS`; an unknown round name is refused; tested). It reserves USD 0.90 in the ledger before each task run and counts a run with an unknown outcome or no reported cost as spent in full against both the ledger and these limits. It assumes one runner process at a time. Nothing is spent merely because budget remains: no round is repeated or extended after a neutral result.
+The runner refuses to start a run if its worst case (the USD 0.90 reservation) would pass the cumulative task limit or the round cap, with the round caps fixed in code (`ROUND_CAPS`; an unknown round name is refused; tested). The cumulative USD 6.00 task limit is a worst-case pre-check (no run starts if its reservation could pass it); a round cap is a stop-when-reached limit that a round can pass by at most the cost of one run (flag cap USD 0.60), because a worst-case pre-check against a USD 1.00 round would stop it after two or three runs of about USD 0.05. This is a clarification written after round A and before any r2 or r3 run. It reserves USD 0.90 in the ledger before each task run and counts a run with an unknown outcome or no reported cost as spent in full against both the ledger and these limits. It assumes one runner process at a time. Nothing is spent merely because budget remains: no round is repeated or extended after a neutral result.
 
 ## Round A: activation probe (no task, one turn per prompt)
 

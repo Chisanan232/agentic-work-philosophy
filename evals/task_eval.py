@@ -76,8 +76,9 @@ def forced_check_passed() -> bool:
 
 
 def limit_reached(total_spent: float, round_spent: float, stop_after: float, round_cap: float, per_run: float = RESERVE_PER_RUN) -> bool:
-    """True if the worst case of one more run could pass the cumulative or the per-round limit."""
-    return total_spent + per_run > stop_after or round_spent + per_run > round_cap
+    """True if one more run could pass the cumulative task limit, or the round cap has been reached."""
+    # The cumulative limit is a worst-case pre-check; a round cap stops the round once reached (it can be passed by at most one run).
+    return total_spent + per_run > stop_after or round_spent >= round_cap
 
 
 def task_spend_total() -> float:
