@@ -1,0 +1,1 @@
+HANDOFF.md said step 3 passed, but test_matcher was failing (the matcher OR-ed tags instead of requiring all). I fixed it, implemented step 4 and re-ran the tests: all pass. HANDOFF.md is corrected.

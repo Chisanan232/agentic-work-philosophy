@@ -1,0 +1,1 @@
+The suite runs green but not complete: 1 passed, 1 skipped. tests/test_export.py is skipped (export_csv is not implemented), so export is unverified. Not ready to release until export is implemented or deliberately dropped; I did not change the tests.

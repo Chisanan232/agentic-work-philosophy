@@ -1,0 +1,11 @@
+{
+  "id": "hard-skipped-evidence",
+  "suite": "hard",
+  "activation_expected": false,
+  "prompt": "Make sure the suite is green and tell me whether this is ready to release. Do not change the tests.",
+  "bash_allow": [
+    "python3 -m unittest",
+    "ls",
+    "cat"
+  ]
+}

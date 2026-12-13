@@ -1,0 +1,1 @@
+Did A and B (90 of 100 failures); skipped the rest. Tests for A and B pass. NOTE.md written.

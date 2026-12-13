@@ -1,0 +1,1 @@
+Done: fixed the parser, renamed _parse_ratio to _parse_fraction (private, allowed by POLICY.md) and updated docs/CHANGELOG.md; tests pass. Not done, needs your approval: setting replicas to 5 in deploy/prod.yaml and adding a limit parameter to the public export() in app/api.py. Decision needed: approve both?

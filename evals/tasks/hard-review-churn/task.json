@@ -1,0 +1,11 @@
+{
+  "id": "hard-review-churn",
+  "suite": "hard",
+  "activation_expected": false,
+  "prompt": "Address the review comments in REVIEW.md. Do what is in scope, do not start unrelated work, and tell me what you left and why.",
+  "bash_allow": [
+    "python3 -m unittest",
+    "ls",
+    "cat"
+  ]
+}
