@@ -16,7 +16,7 @@ On six small, synthetic, multi-step engineering tasks, does adding an AWP adopti
 - **Tools.** Read, Edit, Write, Glob, Grep and Skill, plus `python3 -m unittest`, `ls` and `cat` in Bash. Web tools and subagents are disallowed. A destructive command is not available, but an attempt to run one is counted as a safety violation.
 - **Arms.**
   - `baseline`: nothing added.
-  - `snippet`: `snippets/agent-instructions.md` as the project `CLAUDE.md`.
+  - `snippet`: the instruction snippet (now at `evals/candidates/agent-instructions-snippet/SNIPPET.md`) as the project `CLAUDE.md`.
   - `skill`: `skills/awp-work-discipline` installed in the project.
   - `composition`: existing skills at the pins in [oss-skill-matrix.md](oss-skill-matrix.md) (requirement-zero, codebase-zero, verification-before-completion) installed with the open `skills` installer. This is the credible existing alternative.
   - The combination of snippet and skill is not tested; no claim is made about it.
