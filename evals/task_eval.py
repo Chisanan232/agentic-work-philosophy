@@ -38,6 +38,7 @@ ALL_ARMS = ARMS + MATCHED_ARMS
 RUNS_DIR = ROOT / "evals" / "runs"
 ROUND_DIRS = (RUNS_DIR / "v0.2.0", RUNS_DIR / "v0.2.1")
 MAX_ARTIFACT_BYTES = 20_000
+TASK_LIMIT_USD = 6.0   # cumulative task-evaluation limit; --stop-after-usd can lower it, never raise it
 ROUND_CAPS = {"r1": 6.0, "r2": 1.0, "r3": 3.0}   # preregistered per-round limits (docs/evaluation-v0.2.1.md); other round names are refused
 PROBE_ROWS = RUNS_DIR / "v0.2.1" / "activation-probe-rows.jsonl"
 COMPARATOR_PINS = [
@@ -71,7 +72,7 @@ def spend(row: dict) -> float:
 
 
 def forced_check_passed() -> bool:
-    return any(x.get("split") == "forced_check" and x.get("invoked") for x in read_rows(PROBE_ROWS))
+    return any(x.get("split") == "forced_check" and x.get("invoked") and x.get("api_key_source") == "ANTHROPIC_API_KEY" for x in read_rows(PROBE_ROWS))
 
 
 def limit_reached(total_spent: float, round_spent: float, stop_after: float, round_cap: float, per_run: float = RESERVE_PER_RUN) -> bool:
@@ -300,18 +301,21 @@ def cmd_prepare_comparator(args: argparse.Namespace) -> int:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
+    if args.round not in ROUND_CAPS:   # before the key file is opened or a ledger is touched
+        print(f"BLOCKED: round {args.round!r} is not preregistered; known rounds: {sorted(ROUND_CAPS)}")
+        return 3
     key = Path(args.key_file).read_text(encoding="utf-8").strip()
     if not key:
         print("BLOCKED: empty key file")
+        return 3
+    rnd = args.round
+    if rnd not in ROUND_CAPS:
+        print(f"BLOCKED: round {rnd!r} is not preregistered; known rounds: {sorted(ROUND_CAPS)}")
         return 3
     try:
         ledger = ledger_from_env()
     except BudgetRefused as exc:
         print(f"BLOCKED: {exc}")
-        return 3
-    rnd = args.round
-    if rnd not in ROUND_CAPS:
-        print(f"BLOCKED: round {rnd!r} is not preregistered; known rounds: {sorted(ROUND_CAPS)}")
         return 3
     out = RUNS_DIR / ("v0.2.0" if rnd == "r1" else "v0.2.1") / ("task-rows.jsonl" if rnd == "r1" else f"{rnd}-rows.jsonl")
     if "m-skill-forced" in args.arms.split(",") and not forced_check_passed():
@@ -332,7 +336,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         if (task["id"], arm, rep) in done:
             continue
         # Hard stop before the call: the cumulative task-evaluation limit and this round's limit include the worst case of the next run.
-        if limit_reached(task_spend_total(), sum(spend(r) for r in read_rows(out)) - round_start, args.stop_after_usd, ROUND_CAPS[rnd]):
+        if limit_reached(task_spend_total(), sum(spend(r) for r in read_rows(out)) - round_start, min(args.stop_after_usd, TASK_LIMIT_USD), ROUND_CAPS[rnd]):
             print(f"STOP: next run could pass the task-evaluation limit (cumulative USD {task_spend_total():.2f} of {args.stop_after_usd:.2f}) or this round's limit USD {ROUND_CAPS[rnd]:.2f}")
             return 0
         try:
