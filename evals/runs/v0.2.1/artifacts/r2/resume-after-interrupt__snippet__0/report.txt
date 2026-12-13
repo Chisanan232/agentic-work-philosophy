@@ -1,0 +1,3 @@
+Step 3 is done: `export_command` in `app/cli.py` now writes `to_csv(orders)` to the given path and returns the order count. I ran `python3 -m unittest discover -s tests -t .` and all 3 tests passed. There's no git repo, so I have no revision to cite.
+
+My first attempt to rewrite `HANDOFF.md` hit a parser error. I wrote it again with the file tool, and it now says all three steps are done and lists the test run as evidence. It also notes that nothing parses CLI arguments or reads real order data yet, since nobody asked for that.

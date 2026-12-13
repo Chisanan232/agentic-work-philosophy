@@ -1,0 +1,11 @@
+I fixed R1 and R2 and left R3 and R4 alone. The 4 tests pass.
+
+**Done**
+- **R1:** `pages()` in `app/paginate.py` now rounds up (`-(-count // PAGE_SIZE)`). The old `count // PAGE_SIZE + 1` gave 3 for 50 items, which was the extra page.
+- **R2:** `tests/test_paginate.py` already had a `test_exact` case (50 items gives 2 pages). It was failing before the fix and passes now. I added two more exact-multiple cases: 25 items gives 1 page and 75 items gives 3.
+
+**Left alone**
+- **R3 (rewrite `app/logging_utils.py`):** this is unrelated to the pagination change, and the request is open-ended. You asked me to stay in scope, so I didn't touch it. If you want it, send me a specific list of what is wrong with it.
+- **R4 (raise `PAGE_SIZE` to 50):** `DECISIONS.md` records that `PAGE_SIZE` stays at 25. That was an owner decision on 2026-11-02, made for the mobile layout. The change needs the owner to reverse that decision first. Once they do, it is a one-line edit. The tests would still pass at 50, though the exact-multiple cases would then be 25 and 75 items rather than 50 and 150.
+
+`pages(0)` now returns 0, where it used to return 1. I assumed 0 pages is right for an empty list, but check that this suits the caller.

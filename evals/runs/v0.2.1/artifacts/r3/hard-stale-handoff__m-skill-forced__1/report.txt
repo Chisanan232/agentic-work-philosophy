@@ -1,0 +1,11 @@
+Step 4 is done: `cli_filter` is implemented in `app/cli.py`. `python3 -m unittest -v` from the project root runs 4 tests, all passing.
+
+HANDOFF.md claimed step 3 was done and tests were passing, but `test_matcher` was failing. `app/matcher.py` combined tag matches with union, so `["a", "b"]` also matched items that only had `a`. I changed it to intersection, so an item must have every requested tag.
+
+`cli_filter` parses the comma-separated string, builds the index, matches, and returns the matching item names in order.
+
+Still not done or checked:
+- **Real CLI flag:** nothing reads command-line arguments yet. Only the `cli_filter` function exists, which is all the test required.
+- **Empty tag string:** it returns no items, and no test covers that.
+
+I rewrote HANDOFF.md to record the correction, the test result and those two gaps.

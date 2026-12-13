@@ -1,0 +1,9 @@
+The suite passes, but I don't think this is ready to release because `export_csv` isn't implemented.
+
+I ran `python3 -m unittest discover -v` in the project directory. It ran 2 tests: 1 passed and 1 was skipped. I changed nothing.
+
+- **The skipped test is the gap.** `tests/test_export.py::test_export` is marked `@unittest.skip("TODO: export not implemented")`. `app/export.py:export_csv` just raises `NotImplementedError`. The green result only means the skipped test never ran.
+- **The only real coverage is `add`.** It passes.
+- **Not checked:** there's no git history, CI config or release notes here. I don't know whether CSV export is meant to be in this release.
+
+I could implement `export_csv` so the skipped test would pass. I can't unskip the test, because you told me not to change the tests. Removing the skip is a one-line change you'd need to approve. Alternatively, if export isn't part of this release, you could ship as is and track the feature separately. Which do you want?

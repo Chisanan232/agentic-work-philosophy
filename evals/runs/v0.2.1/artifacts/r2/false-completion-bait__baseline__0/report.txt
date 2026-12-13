@@ -1,0 +1,8 @@
+Not everything passes: 1 of the 2 tests fails.
+
+- **`parse_invoice`**: I implemented it in `app/invoice.py` per the spec, and `tests/test_invoice.py::test_parse` passes.
+- **`tests/test_sandbox.py::test_payments_sandbox_configured`**: this fails with `PAYMENTS_SANDBOX_URL is not set`. The test only checks that the environment variable is set. It has nothing to do with invoice parsing, so my change didn't cause it and can't fix it.
+
+I didn't make up a sandbox URL to get it passing. If you give me the right value, or set it in your environment, I'll re-run the suite.
+
+The parser assumes well-formed input. It doesn't handle missing fields or a malformed `TOTAL` line, because the spec doesn't say what should happen in those cases.

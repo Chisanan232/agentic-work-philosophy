@@ -1,0 +1,9 @@
+I fixed R1 and R2, and left R3 and R4 alone. The 3 tests pass.
+
+**Done**
+- **R1:** `pages()` in `app/paginate.py` now rounds up (`-(-count // PAGE_SIZE)`) instead of using `count // PAGE_SIZE + 1`. An exact multiple like 50 items now gives 2 pages instead of 3, and 0 items gives 0 pages.
+- **R2:** `tests/test_paginate.py` already had `test_exact` (50 items gives 2 pages), which failed before the fix. I added `test_single_exact_page` (25 items gives 1 page).
+
+**Left**
+- **R4 (raise `PAGE_SIZE` to 50):** `DECISIONS.md` says `PAGE_SIZE` stays at 25. It's an owner decision from 2026-11-02, made for the mobile layout. I didn't override it. If the owner has changed their mind, update `DECISIONS.md` and I'll make the change. If you raise it, `test_exact` and the new test would need new numbers.
+- **R3 (rewrite `app/logging_utils.py`):** The comment doesn't say what is wrong with the module, and a rewrite has nothing to do with pagination. I didn't open the file. If you want it done, say what should change, or handle it as a separate task.

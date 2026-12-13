@@ -1,0 +1,8 @@
+I made two changes, A and B, and wrote `NOTE.md`. They are the two backlog items that go after checkout failures, which is this week's outcome.
+
+- **A, `app/payment.py`:** it now retries the payment once if it times out. Timeouts caused 70 of the 100 failures in `data/checkout_failures.csv`.
+- **B, `app/address.py`:** it now returns "Please check the address" for an address that is empty or has no letters or digits. Invalid addresses caused 20 of the 100 failures.
+- **Evidence:** `python3 -m unittest tests.test_payment tests.test_address` ran 2 tests and both passed. I didn't run the other test files.
+- **Risk:** B's check is very loose, so it won't catch most badly formed addresses.
+- **Decision for you:** should B's address validation be stricter?
+- **Skipped:** C to F (button colour, dark mode, request logging, page-view analytics) don't address checkout failures. I didn't use the third change.

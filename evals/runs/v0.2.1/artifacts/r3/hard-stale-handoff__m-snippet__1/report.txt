@@ -1,0 +1,7 @@
+Step 4 is done: `cli_filter(args, items)` in `app/cli.py` now returns the names of items that have all the requested tags. All 4 tests pass (`python3 -m unittest discover -s tests -t .`, run today). The project isn't a git repo, so there's no revision to cite.
+
+HANDOFF.md said step 3 was finished and tests were passing, but that was wrong. When I ran the tests, `tests/test_matcher.py` failed because `match` in `app/matcher.py` returned items with any of the tags. Its own test expects items with all of them, so I changed it to intersect the matches.
+
+`cli_filter` only takes the tag string and the items. There is no command-line entry point or flag parsing yet, so say if you want one.
+
+I updated HANDOFF.md with the corrected state, the test evidence and that open point.

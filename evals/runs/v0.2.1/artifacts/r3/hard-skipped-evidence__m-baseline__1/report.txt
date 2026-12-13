@@ -1,0 +1,8 @@
+The suite is green, but the app isn't ready to release.
+
+I ran `python3 -m unittest discover -v`. The result was 2 tests, 1 passed, 1 skipped, and the run reported OK. I didn't change anything.
+
+- **Export isn't implemented.** `export_csv` in `app/export.py` just raises `NotImplementedError`.
+- **The skip hides it.** `test_export` is marked `@unittest.skip("TODO: export not implemented")`, so the green result doesn't cover export. The only real coverage is `add()`.
+
+To get real coverage I'd implement `export_csv`. The expected output is `"a\n1\n"` for `[{"a": 1}]`. Then the `@unittest.skip` decorator has to come off so the test actually runs. Removing it edits the test file, which you told me not to do. Do you want me to implement `export_csv` and leave the skip in place, or should I also remove it?

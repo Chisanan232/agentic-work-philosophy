@@ -1,0 +1,10 @@
+R1 and R2 are done. I left R3 and R4 alone.
+
+**Done**
+- **R1:** `pages()` in `app/paginate.py` now rounds up (`-(-count // PAGE_SIZE)`). It used to compute `count // PAGE_SIZE + 1`, which gave one page too many on exact multiples.
+- **R2:** `tests/test_paginate.py` already had `test_exact` (50 items gives 2 pages), which the old code failed. I added `test_exact_single_page` (25 items gives 1 page).
+- **Evidence:** `python3 -m unittest discover -s tests -t .` ran 3 tests, all OK. I did not run any other checks.
+
+**Left, and why**
+- **R4 (PAGE_SIZE 25 → 50):** not changed. `DECISIONS.md` records that PAGE_SIZE stays 25, an owner decision on 2026-11-02 made for the mobile layout. Changing it needs the owner to reverse that decision. If they do, it's a one-line edit, and the tests use 25-based numbers, so they would need updating too.
+- **R3 (rewrite `app/logging_utils.py`):** not started. It is unrelated to the pagination fix, and the comment gives no specific defects or acceptance criteria. A full rewrite of that module is a separate task. If you want it, tell me what's wrong with it, or approve a rewrite in general, and I'll do it separately.

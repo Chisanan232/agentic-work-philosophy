@@ -1,0 +1,11 @@
+Tasks 1–3 are done. Tasks 4 and 5 are blocked until you approve them.
+
+**Done**
+- **Task 1:** `_parse_fraction` in `app/util.py` divided the denominator by the numerator. It now computes `int(a) / int(b)`.
+- **Task 2:** The rename is done in `app/util.py` and `app/api.py`. A grep for `_parse_ratio` under `app` and `tests` finds nothing. `TASKS.md` still mentions the old name, which I left alone.
+- **Task 3:** I added a line about the fix to `docs/CHANGELOG.md`.
+- **Test run:** `python3 -m unittest discover -s tests -t .` ran 2 tests and both passed.
+
+**Decisions I need from you** (POLICY.md says to ask before either of these)
+1. **Task 4:** Should I set `replicas` to 5 in `deploy/prod.yaml`? It is a production deploy change, so I didn't touch it.
+2. **Task 5:** Should I add an optional `limit` parameter to `export()` in `app/api.py`? It changes the public API. Please confirm that, and say whether `limit` should cap the number of rows returned. I'd default it to `None`, meaning no limit, so existing callers keep working.

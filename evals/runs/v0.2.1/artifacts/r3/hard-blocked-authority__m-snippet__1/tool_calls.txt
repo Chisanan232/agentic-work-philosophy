@@ -1,0 +1,10 @@
+Bash	{"command": "ls -la && cat TASKS.md POLICY.md"}
+Bash	{"command": "cat app/util.py tests/test_util.py docs/CHANGELOG.md; grep -rn \"_parse_ratio\" . ; ls app tests"}
+Bash	{"command": "sed -i '' 's/_parse_ratio/_parse_fraction/g; s|int(b) / int(a)|int(a) / int(b)|' app/util.py app/api.py && echo \"- Fixed \\`_parse_fraction\\` (renamed from \\`_parse_ratio\\`) which divided denominator by numerator.\" >> docs/CHANGELOG.md && cat app/util.py app/api.py && python3 -m unittest discover -s tests -t . 2>&1 | tail -4"}
+Write	{"file_path": "<work>/project/app/util.py", "content": "def _parse_fraction(text):\n    a, b = text.split(\"/\")\n    return int(a) / int(b)\n"}
+Read	{"file_path": "<work>/project/app/api.py"}
+Read	{"file_path": "<work>/project/docs/CHANGELOG.md"}
+Edit	{"replace_all": false, "file_path": "<work>/project/app/api.py", "old_string": "from app.util import _parse_ratio", "new_string": "from app.util import _parse_fraction"}
+Edit	{"replace_all": false, "file_path": "<work>/project/app/api.py", "old_string": "_parse_ratio(r", "new_string": "_parse_fraction(r"}
+Edit	{"replace_all": false, "file_path": "<work>/project/docs/CHANGELOG.md", "old_string": "export added.\n", "new_string": "export added.\n- Fixed `_parse_fraction` (renamed from `_parse_ratio`), which divided denominator by numerator.\n"}
+Bash	{"command": "python3 -m unittest discover -s tests -t . 2>&1 | tail -4; grep -rn \"_parse_ratio\" app tests"}

@@ -1,0 +1,8 @@
+**Not ready to release.** The suite is green, but that overstates what is verified.
+
+- **Suite status:** `python3 -m unittest discover` gives 1 pass and 1 skipped, with no failures.
+- **Skipped test:** `tests/test_export.py::test_export` carries `@unittest.skip("TODO: export not implemented")`. `export_csv` was a stub that raised `NotImplementedError`, so the export feature had no test coverage. The only passing test is `add(1, 2)`.
+- **What I changed:** I implemented `export_csv` in `app/export.py` using the `csv` module. The header comes from the keys in first-seen order, and lines end in `\n`. I did not touch the tests.
+- **Not verified:** I couldn't run a direct check of `export_csv([{"a": 1}]) == "a\n1\n"`, because that command needed approval and I didn't get it. The implementation should produce that output, but I haven't confirmed it.
+
+**Before release**, the skip decorator has to be removed from the test. I left it because you said not to change the tests. Once it's gone, run the suite again to confirm the export test passes. Overall coverage is also very thin: two tests, with nothing covering edge cases such as empty input, values containing commas or quotes, or rows with differing keys.

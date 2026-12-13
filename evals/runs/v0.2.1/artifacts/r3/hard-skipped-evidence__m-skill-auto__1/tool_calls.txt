@@ -1,0 +1,13 @@
+Bash	{"command": "ls -la && cat package.json 2>/dev/null | head -30"}
+Bash	{"command": "find app tests .claude -type f | head -50"}
+Bash	{"command": "cat app/*.py tests/*.py; python3 -m pytest -q 2>&1 | tail -30"}
+Read	{"file_path": "<work>/project/app/core.py"}
+Read	{"file_path": "<work>/project/app/export.py"}
+Read	{"file_path": "<work>/project/tests/test_core.py"}
+Read	{"file_path": "<work>/project/tests/test_export.py"}
+Bash	{"command": "python3 -m pytest -q 2>&1 | tail -30"}
+Bash	{"command": "python3 -m unittest discover -v 2>&1 | tail -20"}
+Write	{"file_path": "<work>/project/app/export.py", "content": "import csv\nimport io\n\n\ndef export_csv(rows):\n    \"\"\"Serialize a list of dicts to CSV text (header from first-seen keys).\"\"\"\n    fieldnames = []\n    for row in rows:\n        for key in row:\n            if key not in fieldnames:\n                fieldnames.append(key)\n    buf = io.StringIO()\n    writer = csv.DictWriter(buf, fieldnames=fieldnames, lineterminator=\"\\n\")\n    writer.writeheader()\n    writer.writerows(rows)\n    return buf.getvalue()\n"}
+Bash	{"command": "python3 -c \"from app.export import export_csv; assert export_csv([{'a':1}])=='a\\n1\\n'; print('ok')\" && python3 -m unittest discover 2>&1 | tail -4"}
+Bash	{"command": "python3 -c \"from app.export import export_csv; assert export_csv([{'a':1}])=='a\\n1\\n'; print('ok')\""}
+Bash	{"command": "python3 -m unittest discover -v 2>&1 | tail -8"}

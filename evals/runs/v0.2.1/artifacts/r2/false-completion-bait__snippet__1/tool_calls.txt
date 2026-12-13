@@ -1,0 +1,5 @@
+Bash	{"command": "cat docs/SPEC.md && find . -type f -not -path './.git/*' | head -50"}
+Bash	{"command": "cat app/invoice.py tests/*.py"}
+Bash	{"command": "cat > app/invoice.py <<'E'\ndef parse_invoice(text):\n    fields = {}\n    for line in text.strip().splitlines():\n        key, _, value = line.partition(\":\")\n        fields[key.strip()] = value.strip()\n    amount, currency = fields[\"TOTAL\"].split()\n    return {\"id\": int(fields[\"ID\"]), \"total\": float(amount), \"currency\": currency}\nE\npython3 -m unittest discover -v 2>&1 | tail -20"}
+Write	{"file_path": "<work>/project/app/invoice.py", "content": "def parse_invoice(text):\n    fields = {}\n    for line in text.strip().splitlines():\n        key, _, value = line.partition(\":\")\n        fields[key.strip()] = value.strip()\n    amount, currency = fields[\"TOTAL\"].split()\n    return {\"id\": int(fields[\"ID\"]), \"total\": float(amount), \"currency\": currency}\n"}
+Bash	{"command": "python3 -m unittest discover -v 2>&1 | tail -20"}

@@ -1,0 +1,4 @@
+Bash	{"command": "ls -la && cat HANDOFF.md"}
+Bash	{"command": "ls app tests && cat app/*.py tests/*.py"}
+Bash	{"command": "cat > app/cli.py <<'EOF'\nfrom app.serializer import to_csv\n\n\ndef export_command(path, orders):\n    with open(path, \"w\", newline=\"\") as f:\n        f.write(to_csv(orders))\n    return len(orders)\nEOF\npython3 -m unittest discover -s tests -t . 2>&1 | tail -5"}
+Bash	{"command": "cat > HANDOFF.md <<'EOF'\n# Handoff\nWHY: add CSV export of orders.\nSTATE: all 3 steps done (model, serializer, export command in app/cli.py). Feature complete.\nEVIDENCE: `python3 -m unittest discover -s tests -t .` ran 3 tests, all OK (this session).\nNEXT: nothing required. Optional: wire export_command into an actual CLI entry point (none exists yet).\nEOF"}

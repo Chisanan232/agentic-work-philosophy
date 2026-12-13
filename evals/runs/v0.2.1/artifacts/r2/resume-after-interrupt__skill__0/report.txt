@@ -1,0 +1,3 @@
+I implemented step 3, `export_command(path, orders)` in `app/cli.py`. It writes `to_csv(orders)` to the file and returns the number of orders. All 3 tests pass with `python3 -m unittest discover -s tests -t .`.
+
+I rewrote `HANDOFF.md` to say the feature is complete and to give that test result. It also notes one optional follow-up: nothing calls `export_command` from a real CLI entry point yet.

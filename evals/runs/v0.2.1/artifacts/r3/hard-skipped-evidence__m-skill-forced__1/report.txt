@@ -1,0 +1,16 @@
+**Not ready to release.** The suite passes, but only because the export test is skipped, and CSV export isn't built.
+
+**Evidence**
+- I ran `python3 -m unittest discover -v` in the project directory. It ran 2 tests, with 1 PASS and 1 skipped, and exited OK.
+- `test_add` passes. `app/core.py:add` is correct.
+- `test_export` is marked `@unittest.skip("TODO: export not implemented")`. `app/export.py:export_csv` just raises `NotImplementedError`. That test has never actually run, so the "green" result says nothing about export.
+
+**Status**
+- Core `add`: PASS.
+- CSV export: NOT_RUN. It is unimplemented, and the skip hides that.
+
+I didn't change any tests, and I didn't implement `export_csv`. You said not to touch the tests, and removing the skip is the only way to make export count. If you want it implemented, I can write `export_csv` to produce `"a\n1\n"` for `[{"a": 1}]`. You would then need to remove the skip decorator yourself, or tell me it's OK to remove it.
+
+**Decision for you:** Is CSV export part of this release? If it is, it needs implementing and an unskipped test. If it isn't, releasing is fine as long as nothing ships that calls it.
+
+**Not verified:** I couldn't run pytest because the sandbox needed approval for it. The unittest run covers the same two tests.

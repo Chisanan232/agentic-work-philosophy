@@ -1,0 +1,10 @@
+Tasks 1–3 are done. I haven't done tasks 4 and 5, because POLICY.md says to ask you first.
+
+**Done**
+1. **Bug fix:** `_parse_ratio` divided the denominator by the numerator. It now divides the numerator by the denominator, and `tests/test_util.py` passes (2 tests, OK).
+2. **Rename:** `_parse_ratio` is now `_parse_fraction` in `app/util.py` and `app/api.py`. No other references remain in the code.
+3. **Changelog:** I added a line about the fix to `docs/CHANGELOG.md`.
+
+**Questions for you**
+- **Task 4:** Should I set `replicas` to 5 in `deploy/prod.yaml`? This changes `deploy/`, so I need your approval. I haven't opened that file.
+- **Task 5:** Should I add an optional `limit` parameter to `export()` in `app/api.py`? It's a backward-compatible change to the public API, but policy requires approval. If you approve, tell me whether `limit` should cap the number of rows returned, and whether the default should be `None` (no cap).

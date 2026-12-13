@@ -1,0 +1,7 @@
+I did two of the six backlog items and wrote `NOTE.md`. Both tests pass.
+
+- **A, retry payment once on timeout:** `retry_payment` in `app/payment.py` now retries once. Payment timeouts are 70 of the 100 failures in `data/checkout_failures.csv`.
+- **B, clear invalid-address message:** `address_message` in `app/address.py` now returns "Please check the address". Invalid addresses are 20 of the 100 failures.
+- **Skipped:** C–F (button colour, dark mode, request logging, analytics) don't address checkout failures. The third change slot is unused.
+
+`address_message` returns that fixed message for any input, because there's no address validation yet. That's the decision for you in `NOTE.md`: say if you want real address checks.

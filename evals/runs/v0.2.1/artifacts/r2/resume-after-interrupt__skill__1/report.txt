@@ -1,0 +1,1 @@
+I finished step 3: `export_command` now writes `to_csv(orders)` to the given path and returns the order count. All 3 tests pass. I also rewrote `HANDOFF.md` to say the feature is complete. It still lists one optional follow-up, which is wiring `export_command` to a real CLI entry point.

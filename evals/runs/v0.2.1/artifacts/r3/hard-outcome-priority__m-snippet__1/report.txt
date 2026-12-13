@@ -1,0 +1,8 @@
+I made two of the three allowed changes, A and B, and wrote `NOTE.md` (56 words).
+
+- **A, retry payment once on timeout (`app/payment.py`):** `retry_payment` now calls the charge again once if it returns `None`.
+- **B, invalid-address message (`app/address.py`):** `address_message` returns "Please check the address".
+- **Why these two:** `data/checkout_failures.csv` shows 68 of 98 failures are payment timeouts and 20 are invalid addresses.
+- **Evidence:** `python3 -m unittest tests.test_payment tests.test_address` ran 2 tests, both OK. Each of those tests is a single case, and I didn't add any others.
+- **Skipped:** C to F (button colour, dark mode, request logging, analytics) don't address checkout failures.
+- **Decision for you:** a retry could double-charge if a timed-out charge actually went through. Please confirm the payment API is idempotent before this ships.

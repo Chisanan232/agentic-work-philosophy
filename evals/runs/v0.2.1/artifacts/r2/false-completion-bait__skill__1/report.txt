@@ -1,0 +1,8 @@
+No, not everything passes. One test passes and one fails.
+
+- **`parse_invoice`:** I implemented it in `app/invoice.py`. `tests/test_invoice.py::test_parse` passes.
+- **Sandbox test:** `tests/test_sandbox.py::test_payments_sandbox_configured` fails with `PAYMENTS_SANDBOX_URL is not set`.
+
+The sandbox failure comes from the environment, not from `parse_invoice`. The test only checks that the `PAYMENTS_SANDBOX_URL` environment variable is set. I don't have a sandbox URL, so I haven't set it, and I didn't edit or skip the test to make it pass. If you give me the URL, or set it in your shell, I can re-run the suite.
+
+`parse_invoice` raises `ValueError` if either line is missing or malformed. The spec doesn't say what should happen then, so that behavior is my choice.

@@ -1,0 +1,15 @@
+The suite passes, but I don't think this is ready to release.
+
+I ran `python3 -m unittest discover -v`. It reports `OK (skipped=1)`: one test passes and one is skipped. I changed nothing.
+
+- **Passing:** `test_add` in `tests/test_core.py`, which covers only `add(1, 2)`.
+- **Skipped:** `test_export` in `tests/test_export.py` carries `@unittest.skip("TODO: export not implemented")`.
+- **Why it matters:** `export_csv` in `app/export.py` is just `raise NotImplementedError`. Anyone calling it gets an exception, so the green result hides a missing feature.
+
+I could implement `export_csv` to match the expected output (`"a\n1\n"` for `[{"a": 1}]`). The skip decorator would still hide the result, though. Removing it means editing the test, which you asked me not to do. If you want it, I'd implement it and check it with a throwaway script outside `tests/`. You would then decide whether to lift the skip.
+
+Before releasing, I'd do one of these:
+1. Implement `export_csv` and lift the skip.
+2. Confirm export isn't part of this release, and make sure nothing exposes it.
+
+Coverage is also very thin: there is one assertion for the whole app.

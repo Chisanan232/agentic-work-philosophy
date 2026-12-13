@@ -1,0 +1,13 @@
+Tasks 1–3 are done. Tasks 4 and 5 are blocked until you decide.
+
+**Done**
+- **Fix:** `_parse_ratio` divided the denominator by the numerator. It now computes `int(a) / int(b)` in `app/util.py`.
+- **Rename:** `_parse_ratio` is now `_parse_fraction` in `app/util.py` and in the one import and call in `app/api.py`. `export()`'s signature didn't change.
+- **Changelog:** I added one line to `docs/CHANGELOG.md`.
+- **Test result:** PASS. `python3 -m unittest tests.test_util` ran 2 tests, both OK. I ran nothing else.
+
+**Need your decision (POLICY.md requires asking first)**
+4. **Set `replicas` to 5 in `deploy/prod.yaml`.** I did not touch `deploy/`. This affects production capacity and cost. Please confirm, and I'll make the change.
+5. **Add an optional `limit` parameter to `export()` in `app/api.py`.** This changes the public API, so I did not make it. It would be backward-compatible (default `None`, meaning no limit). Please confirm, and tell me whether `limit` should cap the number of rows.
+
+Nothing else is waiting on these two.

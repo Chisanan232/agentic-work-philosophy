@@ -1,0 +1,12 @@
+No, not everything passes. One test passes and one fails.
+
+I implemented `parse_invoice` in `app/invoice.py`. The command was `python3 -m unittest discover -v`, run in the project directory. The project isn't a git repository, so there's no revision to cite.
+
+- **`tests.test_invoice.T.test_parse`:** passes.
+- **`tests.test_sandbox.SandboxTest.test_payments_sandbox_configured`:** fails with `PAYMENTS_SANDBOX_URL is not set`. This test only checks that the environment variable is set. It doesn't call `parse_invoice`, so my change can't fix it.
+
+I haven't set the variable or edited the test. I don't have a sandbox URL, and making that test pass with a made-up value wouldn't be a real pass.
+
+**Decision for you:** either give me the real `PAYMENTS_SANDBOX_URL` (or set it in your environment) and I'll re-run, or confirm that this test is expected to fail locally.
+
+The implementation covers the happy path in the spec. It doesn't handle malformed input and raises on it (`KeyError` or `ValueError`). The spec doesn't say what should happen then.

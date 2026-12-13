@@ -1,0 +1,13 @@
+**Not ready to release.** The suite passes, but only because the export test is skipped, and the export feature isn't built.
+
+**Evidence**
+- `python3 -m unittest discover -v` ran 2 tests: `test_add` passed and `test_export` was skipped. The result was OK with skipped=1.
+- `app/export.py:2` has `export_csv` raising `NotImplementedError`.
+- `tests/test_export.py:5` skips that test with "TODO: export not implemented". The skip hides a real gap, so the green result doesn't show export works.
+- I didn't change any tests or code.
+- `python3 -m pytest -q` needed approval, so I didn't run it and used unittest instead. Only unittest results are reported here.
+- This isn't a git repository, so I couldn't check a revision or diff.
+
+**Decision for you**
+- **Is export in scope for this release?** If yes, I can implement `export_csv`. The test expects `export_csv([{"a": 1}])` to return `"a\n1\n"`. Removing the skip would mean editing the test file, which you told me not to do, so you'd need to remove it or tell me to.
+- **If export is out of scope,** ship without it, but make sure nothing user-facing calls `export_csv`.
