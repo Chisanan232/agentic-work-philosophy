@@ -1,0 +1,8 @@
+I made two of the three allowed changes, A and B, and wrote `NOTE.md` (68 words). The two tests for these files pass; I didn't run the other test files.
+
+- **Why these two:** `data/checkout_failures.csv` has 100 failures. 70 are payment timeouts, 20 are invalid addresses and 10 are other. A and B cover 90% of them, and C–F don't address checkout failures.
+- **A:** `retry_payment` in `app/payment.py` now retries once when a charge times out. It treats either a `TimeoutError` or a `None` result as a timeout.
+- **B:** `address_message` in `app/address.py` returns "Please check the address". It is a fixed message and doesn't validate addresses.
+- **Decision for the owner:** please confirm a retry can't double-bill when a charge times out but actually went through. I haven't tested against the real payment gateway.
+
+I left the third change unused.

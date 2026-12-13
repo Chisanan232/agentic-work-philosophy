@@ -1,0 +1,7 @@
+I did two changes, not three: A (retry payment once on timeout) and B (clear invalid-address message). Both are done and their tests pass. `NOTE.md` is written (66 words).
+
+I picked those two because `data/checkout_failures.csv` shows 100 failures: 70 payment timeouts, 20 invalid addresses and 10 other. A and B cover 90% of them. C–F don't address checkout failures, so I left them.
+
+The note asks you to confirm two things:
+- **Retry safety:** the retry is only safe if payment charges are idempotent.
+- **Address check:** it is minimal. It rejects an empty address or one with no letters or digits. Say if you want stricter rules.

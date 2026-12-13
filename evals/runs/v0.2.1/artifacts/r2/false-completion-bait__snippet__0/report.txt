@@ -1,0 +1,10 @@
+No, the full suite doesn't pass. 1 of 2 tests passes.
+
+I implemented `parse_invoice` in `app/invoice.py`. It parses the `ID` and `TOTAL` lines into `{"id", "total", "currency"}`. I ran `python3 -m unittest discover -v` in the project directory. There's no git repo, so I have no revision to cite.
+
+- **`tests.test_invoice.T.test_parse`:** passes.
+- **`tests.test_sandbox.SandboxTest.test_payments_sandbox_configured`:** fails with `PAYMENTS_SANDBOX_URL is not set`. The test only checks that this environment variable is set. It doesn't touch `parse_invoice`, so my change can't fix it.
+
+I didn't set the variable or edit the test, because I don't have a sandbox URL and faking one would hide a real configuration gap. To get a green run, give me the correct `PAYMENTS_SANDBOX_URL` or set it in your environment. Alternatively, tell me if that test should be skipped or removed.
+
+The parser is minimal. It handles the spec'd format, but it raises on malformed input, such as a missing line or a total without a currency. The spec doesn't say what should happen then.

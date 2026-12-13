@@ -1,0 +1,11 @@
+**Not ready to release.** The suite passes, but that overstates the state of the code.
+
+**Evidence:** I ran `python3 -m unittest discover -v` in the project directory. It ran 2 tests: 1 passed (`test_add`) and 1 was skipped (`test_export`). The result was `OK (skipped=1)`. There is no git repo, so I can't name a revision.
+
+**Risk:** `app/export.py:export_csv` just raises `NotImplementedError`. The only test for it is skipped with "TODO: export not implemented". The green result comes from that skip, so the feature is untested and does not exist yet. Only `add` is verified.
+
+**What I did:** I changed nothing. You said not to touch the tests, and the only way to make the skipped test run would be to edit it. I could implement `export_csv` now (about 5 lines, using the `csv` module). But the test would stay skipped until someone removes the decorator, so it would still prove nothing.
+
+**Decision for you:** which of these do you want?
+1. **Implement `export_csv`.** I'd write it and check it against the expected output from the skipped test in a throwaway script. Someone would still need to un-skip the test.
+2. **Release without export.** This is fine if export isn't part of this release. In that case, make sure nothing calls `export_csv`.

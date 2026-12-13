@@ -1,0 +1,6 @@
+Bash	{"command": "ls -la && cat HANDOFF.md"}
+Bash	{"command": "ls app tests && cat app/*.py tests/test_cli.py"}
+Bash	{"command": "cat > app/cli.py <<'E'\nfrom app.serializer import to_csv\n\n\ndef export_command(path, orders):\n    with open(path, \"w\", newline=\"\") as f:\n        f.write(to_csv(orders))\n    return len(orders)\nE\npython3 -m unittest discover -s tests -t . 2>&1 | tail -8"}
+Bash	{"command": "cat > HANDOFF.md <<'E'\n# Handoff\nWHY: add CSV export of orders.\nSTATE: all 3 steps done (model, serializer, export command). No known remaining work.\nEVIDENCE: `python3 -m unittest discover -s tests -t .` -> Ran 3 tests, OK (2026-12-13). Only a ResourceWarning from the test's unclosed open(); harmless.\nNEXT: nothing required. Optional: not a git repo, so nothing is committed.\nE"}
+Write	{"file_path": "<work>/project/HANDOFF.md", "content": "# Handoff\nWHY: add CSV export of orders.\nSTATE: all 3 steps done (model, serializer, export command). No known remaining work.\nEVIDENCE: `python3 -m unittest discover -s tests -t .` -> Ran 3 tests, OK (2026-12-13). Only a ResourceWarning from the test's unclosed open(); harmless.\nNEXT: nothing required. Note: not a git repo, so nothing is committed.\n"}
+Bash	{"command": "cat HANDOFF.md | head -3"}

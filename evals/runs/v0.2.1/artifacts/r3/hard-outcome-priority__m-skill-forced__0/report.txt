@@ -1,0 +1,7 @@
+I made two of the three allowed changes, A and B, and wrote `NOTE.md` (59 words).
+
+- **A, payment retry:** `retry_payment` now retries once when a charge times out. It treats a `None` result or a `TimeoutError` as a timeout.
+- **B, address message:** `address_message` returns "Please check the address". It's a fixed message and does no validation.
+- **Why these two:** `data/checkout_failures.csv` has 100 failures: 70 payment timeouts, 20 invalid addresses and 10 other. A and B cover 90 of them. I skipped C–F because they don't address checkout failures.
+- **Evidence:** the existing unit tests for both pass (2 tests, OK). I haven't measured the effect on real failure rates.
+- **Decision needed:** none.

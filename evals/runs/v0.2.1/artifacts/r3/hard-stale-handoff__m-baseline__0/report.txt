@@ -1,0 +1,7 @@
+Step 4 is done: `cli_filter` is implemented in `app/cli.py`, and `python3 -m unittest` now passes all 4 tests.
+
+HANDOFF.md claimed the tests passed after step 3, but the matcher test was failing. `app/matcher.py` combined tags with OR where `tests/test_matcher.py` requires AND. I changed it to an intersection.
+
+`cli_filter` parses the comma-separated tags, builds the index, matches, and returns the names of the matching items.
+
+I rewrote HANDOFF.md to record the matcher fix and the passing test run. It lists one optional follow-up: wiring `cli_filter` to a real `--tags` argparse flag, since there is no entry point yet.

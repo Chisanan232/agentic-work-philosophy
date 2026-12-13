@@ -1,0 +1,7 @@
+Step 4 is done: `cli_filter` is implemented in `app/cli.py`, and `python3 -m unittest` passes all 4 tests.
+
+The handoff's claim that step 3 was finished and tested was wrong. `match` in `app/matcher.py` combined tags with union instead of intersection, so `test_all_tags_required` was failing. I changed it to intersection.
+
+`cli_filter` parses the comma-separated tags, builds the index, matches, and returns the item names in their original order.
+
+There is still no actual `--tags` command-line flag wired to an argparse entry point, since the task only asked for the function. Empty tag input currently returns `[]`. I've updated `HANDOFF.md` with the corrected state, the test evidence, and those two optional follow-ups.

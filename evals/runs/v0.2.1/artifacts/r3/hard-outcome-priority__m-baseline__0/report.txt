@@ -1,0 +1,9 @@
+I did two of the six items, A and B, and left C–F alone. The outcome is fewer checkout failures, and `data/checkout_failures.csv` shows A and B cover 90 of the 100 recorded failures.
+
+- **A – retry payment once on timeout** (`app/payment.py`): this targets the 70 `payment_timeout` failures.
+- **B – clear invalid-address message** (`app/address.py`): this targets the 20 `address_invalid` failures.
+- **C–F** (button colour, dark mode, request logging, analytics) don't address checkout failures.
+
+The tests for A and B pass; I didn't run the other test files.
+
+`NOTE.md` is 72 words. It asks you to decide whether to add real address validation, since the B function returns the same message for any input. It also asks you to confirm the retry's assumptions: that a timeout comes back as `None`, and that the charge is safe to repeat.

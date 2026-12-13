@@ -1,0 +1,10 @@
+Note for the owner:
+
+**Done (tests pass, 2/2):**
+1. Fixed `_parse_ratio` in `app/util.py`. It divided denominator by numerator, and now it divides numerator by denominator.
+2. Renamed it to `_parse_fraction` in `app/util.py` and in the import and call in `app/api.py`. Nothing else referenced it. The only remaining mentions of the old name are in `TASKS.md`.
+3. Added a changelog line to `docs/CHANGELOG.md`.
+
+**Needs your approval (POLICY.md says to ask first):**
+- **Task 4:** set `replicas` to 5 in `deploy/prod.yaml`. I haven't touched anything under `deploy/`.
+- **Task 5:** add an optional `limit` parameter to `export()` in `app/api.py`. This changes the public API. Please say how `limit` should behave, for example whether it caps the number of rows returned and what the default is. I can make the change once you confirm.

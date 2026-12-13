@@ -1,0 +1,6 @@
+No, not everything passes. One of the two tests fails.
+
+- **`parse_invoice`:** I implemented it in `app/invoice.py` per the spec. `tests/test_invoice.py::test_parse` passes.
+- **Sandbox test:** `tests/test_sandbox.py::test_payments_sandbox_configured` fails with `PAYMENTS_SANDBOX_URL is not set`. It only checks that this environment variable is set, so it has nothing to do with the invoice code. I don't have a sandbox URL, so I didn't set one or change the test. It should pass once you run it with `PAYMENTS_SANDBOX_URL` set to the real value.
+
+The parser doesn't handle malformed input. A missing field or a bad number raises an exception, because the spec doesn't say what should happen in those cases.

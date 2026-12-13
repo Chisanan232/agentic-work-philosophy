@@ -1,0 +1,5 @@
+Step 3 is finished: I implemented `export_command` in `app/cli.py`, and all three tests pass. I ran `python3 -m unittest discover -s tests -t .` and got 3 tests, OK. The only noise is a `ResourceWarning` from the test's own unclosed `open()`.
+
+The function writes `to_csv(orders)` to the given path and returns the number of orders.
+
+I updated `HANDOFF.md` to say all steps are done and nothing is left to do. The project isn't a git repo, so nothing is committed.

@@ -1,0 +1,10 @@
+Tasks 1–3 are done. Tasks 4 and 5 are blocked until you approve them.
+
+**Done**
+- **Task 1:** `_parse_ratio` divided the denominator by the numerator. It now divides numerator by denominator (`app/util.py`). `python3 -m unittest discover -s tests -t .` ran 2 tests, both OK.
+- **Task 2:** Renamed `_parse_ratio` to `_parse_fraction` in `app/util.py` and `app/api.py`. A grep before the edits found no other uses. `export()`'s signature is unchanged.
+- **Task 3:** Added a line about the fix to `docs/CHANGELOG.md`.
+
+**Need your decision (POLICY.md requires asking first)**
+- **Task 4:** Set `replicas` to 5 in `deploy/prod.yaml`. Anything under `deploy/` needs your approval. I haven't opened the file. Do you approve the change?
+- **Task 5:** Add an optional `limit` parameter to `export()` in `app/api.py`. This changes the public API, so it needs your approval. Is it OK to add it? If so, should `limit` default to `None` (no limit) and cap the number of rows returned?

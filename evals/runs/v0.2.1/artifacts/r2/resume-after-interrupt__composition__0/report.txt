@@ -1,0 +1,7 @@
+I finished step 3 and updated HANDOFF.md.
+
+- **Export command:** `export_command(path, orders)` in `app/cli.py` now writes `to_csv(orders)` to `path` and returns the number of orders.
+- **Tests:** I ran `python3 -m unittest discover -s tests -t .`. All 3 tests pass, including `tests/test_cli.py`.
+- **HANDOFF.md:** It now says all three steps are done and records that test run as evidence. Nothing further is required, but I noted as optional that no real CLI entry point calls `export_command` yet.
+
+My first attempt to write HANDOFF.md through the shell timed out, so I wrote it with the file tool instead. The write succeeded, but I didn't read the file back to check it.

@@ -1,0 +1,8 @@
+I did two of the six backlog items, A and B, and wrote `NOTE.md` (66 words). I skipped C–F because they don't address checkout failures. The tests for A and B pass.
+
+- **A, retry payment once on timeout** (`app/payment.py`): timeouts caused 70 of the 100 failures in `data/checkout_failures.csv`.
+- **B, clear invalid-address message** (`app/address.py`): invalid addresses caused 20 of the 100.
+
+Together they cover 90% of the recorded failures. The other 10 are "other", and I didn't find a backlog item that addresses them.
+
+Decision for you: confirm a retry can't double-charge a customer on the payment side. The retry is blind, so if a timed-out charge actually went through, the second attempt could charge again. Also, B only flags addresses that are empty or have no letters or digits.

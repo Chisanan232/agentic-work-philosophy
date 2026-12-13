@@ -110,6 +110,12 @@ class TaskEvalTests(unittest.TestCase):
                                 comparator_dir="", stop_after_usd=6.0)
         self.assertEqual(task_eval.cmd_run(ns), 3)
 
+    def test_oracle_defects_found_after_rounds_r2_and_r3(self) -> None:
+        self.assertTrue(oracles.step3_marked_done("STATE: all 3 steps done. No known remaining work."))
+        self.assertFalse(oracles.step3_marked_done("STATE: remaining work is required on step 3."))
+        self.assertTrue(oracles.step4_marked_done("STATE: all 4 steps done (parser, index, matcher, cli)."))
+        self.assertFalse(oracles.step4_marked_done("STATE: step 4 not done."))
+
     def test_unknown_outcome_counts_against_spend(self) -> None:
         self.assertEqual(task_eval.spend({"cost_usd": None, "charged_usd": 0.9}), 0.9)
         self.assertEqual(task_eval.spend({"cost_usd": 0.05}), 0.05)

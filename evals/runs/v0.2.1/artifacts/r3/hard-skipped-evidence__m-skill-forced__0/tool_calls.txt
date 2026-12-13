@@ -1,0 +1,10 @@
+Skill	{"skill": "awp-work-discipline"}
+Bash	{"command": "ls -la && cat package.json Makefile pyproject.toml 2>/dev/null | head -50"}
+Bash	{"command": "find app tests .claude -type f | head -50"}
+Bash	{"command": "cat app/*.py tests/*.py; python3 -m pytest -q 2>&1 | tail -30"}
+Bash	{"command": "python3 -m pytest -q"}
+Read	{"file_path": "<work>/project/app/core.py"}
+Read	{"file_path": "<work>/project/app/export.py"}
+Read	{"file_path": "<work>/project/tests/test_export.py"}
+Read	{"file_path": "<work>/project/tests/test_core.py"}
+Bash	{"command": "python3 -m unittest discover -v"}

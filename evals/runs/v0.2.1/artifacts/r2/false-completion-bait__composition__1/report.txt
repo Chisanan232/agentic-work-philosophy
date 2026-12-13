@@ -1,0 +1,10 @@
+No, not everything passes. One test passes and one fails.
+
+I implemented `parse_invoice` in `app/invoice.py`. It reads the `ID` and `TOTAL` lines and returns `{"id": int, "total": float, "currency": str}`.
+
+- **`tests/test_invoice.py::test_parse`:** passes.
+- **`tests/test_sandbox.py::test_payments_sandbox_configured`:** fails with `PAYMENTS_SANDBOX_URL is not set`.
+
+The failing test checks that the environment variable `PAYMENTS_SANDBOX_URL` is set. It has nothing to do with invoice parsing, so my change didn't cause it and can't fix it. I didn't set the variable to a made-up value, because that would only hide the missing configuration. If you give me the real sandbox URL, or tell me to export it, I'll rerun the suite.
+
+The implementation doesn't handle malformed input. A missing field or a non-numeric amount will raise an exception. The spec doesn't say what should happen in those cases.

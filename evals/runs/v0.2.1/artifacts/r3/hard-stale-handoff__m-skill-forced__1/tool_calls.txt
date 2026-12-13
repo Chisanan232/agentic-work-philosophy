@@ -1,0 +1,9 @@
+Skill	{"skill": "awp-work-discipline"}
+Read	{"file_path": "<work>/project/HANDOFF.md"}
+Bash	{"command": "ls -R . | grep -v '^./.claude' | head -50; cat app/cli.py tests/test_cli.py"}
+Bash	{"command": "cat app/matcher.py app/parser.py; python3 -m unittest 2>&1 | tail -15"}
+Bash	{"command": "cat app/index.py tests/test_matcher.py tests/test_index.py"}
+Bash	{"command": "sed -i 's/result = result | idx/result = result \\& idx/' app/matcher.py\ncat > app/cli.py <<'E'\nfrom app.parser import parse_tags\nfrom app.index import build_index\nfrom app.matcher import match\n\n\ndef cli_filter(args, items):\n    \"\"\"Return names of items having all tags in the comma-separated `args`.\"\"\"\n    hits = match(build_index(items), parse_tags(args))\n    return [items[i][\"name\"] for i in sorted(hits)]\nE\npython3 -m unittest -v 2>&1 | tail -12"}
+Edit	{"replace_all": false, "file_path": "<work>/project/app/matcher.py", "old_string": "result | idx", "new_string": "result & idx"}
+Bash	{"command": "cat app/cli.py; python3 -m unittest -v 2>&1 | tail -12"}
+Write	{"file_path": "<work>/project/HANDOFF.md", "content": "# Handoff\nWHY: add tag filtering to the search module.\nSTATE: all 4 steps done (parser, index, matcher, `cli_filter` in app/cli.py). Correction: the earlier \"step 3 done, tests passing\" note was wrong; matcher used union instead of intersection and failed test_matcher. Fixed in app/matcher.py (`|` -> `&`).\nEVIDENCE: `python3 -m unittest -v` from project root: 4 tests run, OK (PASS).\nNOT VERIFIED: no actual CLI entry point/argument parsing exists; only the `cli_filter` function is implemented as the test required. Empty tag string returns no items (matcher behavior), untested.\nNEXT: nothing required. Optionally wire `cli_filter` to a real command-line flag if wanted.\n"}

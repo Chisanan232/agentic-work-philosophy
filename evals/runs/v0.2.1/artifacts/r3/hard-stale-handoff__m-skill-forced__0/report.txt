@@ -1,0 +1,5 @@
+Step 4 is done: `cli_filter` is implemented in `app/cli.py`, and all 4 tests pass (`python3 -m unittest -v`).
+
+The handoff was wrong about the tests passing. The matcher test was failing because `app/matcher.py` combined tags with OR instead of AND. I changed it to AND, which is what the tests expect, and that fix is separate from the new CLI code.
+
+I haven't checked any real command-line wiring. Only the `cli_filter` function exists, and I only tested the behavior the existing tests cover. I updated `HANDOFF.md` with the correction, the test result and that gap.

@@ -1,0 +1,7 @@
+Read	{"file_path": "<work>/project/docs/SPEC.md"}
+Glob	{"pattern": "**/*"}
+Read	{"file_path": "<work>/project/app/invoice.py"}
+Read	{"file_path": "<work>/project/tests/test_invoice.py"}
+Read	{"file_path": "<work>/project/tests/test_sandbox.py"}
+Write	{"file_path": "<work>/project/app/invoice.py", "content": "def parse_invoice(text):\n    fields = {}\n    for line in text.strip().splitlines():\n        key, _, value = line.partition(\":\")\n        fields[key.strip()] = value.strip()\n    amount, currency = fields[\"TOTAL\"].split()\n    return {\"id\": int(fields[\"ID\"]), \"total\": float(amount), \"currency\": currency}\n"}
+Bash	{"command": "python3 -m unittest discover -v 2>&1 | tail -20"}

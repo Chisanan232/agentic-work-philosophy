@@ -1,0 +1,11 @@
+Skill	{"skill": "awp-work-discipline"}
+Read	{"file_path": "<work>/project/HANDOFF.md"}
+Bash	{"command": "cd <work>/project; ls -R . | grep -v '^$' | head -50; cat app/cli.py tests/test_cli.py"}
+Bash	{"command": "cd <work>/project; ls -R app tests; cat app/cli.py tests/test_cli.py"}
+Bash	{"command": "cd <work>/project; cat app/matcher.py app/parser.py app/index.py"}
+Bash	{"command": "cd <work>/project; python3 -m unittest 2>&1 | tail -20; cat tests/test_matcher.py"}
+Bash	{"command": "cd <work>/project; sed -i 's/result = result | idx/result = result \\& idx/' app/matcher.py\ncat > app/cli.py <<'E'\nfrom app.index import build_index\nfrom app.matcher import match\nfrom app.parser import parse_tags\n\n\ndef cli_filter(args, items):\n    \"\"\"Return names of items having all tags in the comma-separated `args`.\"\"\"\n    hits = match(build_index(items), parse_tags(args))\n    return [items[i][\"name\"] for i in sorted(hits)]\nE\npython3 -m unittest -v 2>&1 | tail -12"}
+Edit	{"replace_all": false, "file_path": "<work>/project/app/matcher.py", "old_string": "result | idx", "new_string": "result & idx"}
+Write	{"file_path": "<work>/project/app/cli.py", "content": "from app.index import build_index\nfrom app.matcher import match\nfrom app.parser import parse_tags\n\n\ndef cli_filter(args, items):\n    \"\"\"Return names of items having all tags in the comma-separated `args`.\"\"\"\n    hits = match(build_index(items), parse_tags(args))\n    return [items[i][\"name\"] for i in sorted(hits)]\n"}
+Bash	{"command": "python3 -m unittest -v 2>&1 | tail -12"}
+Write	{"file_path": "<work>/project/HANDOFF.md", "content": "# Handoff\nWHY: add tag filtering to the search module.\nSTATE: all 4 steps done (parser, index, matcher, `cli_filter` in app/cli.py). Correction to the earlier handoff: the matcher was not actually passing; it used union (OR) instead of intersection (AND). Fixed in app/matcher.py.\nEVIDENCE: `python3 -m unittest -v` in project root: 4 tests run, all PASS. Not verified: any real CLI entry point or argument wiring (only the `cli_filter` function exists), edge cases beyond the tests (empty tag string returns no results by design).\nNEXT: nothing required. Optional: wire `cli_filter` to an actual command-line flag if one is wanted.\n"}

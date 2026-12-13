@@ -1,0 +1,7 @@
+Step 4 is done: `cli_filter` is implemented in `app/cli.py`, and all 4 tests pass (`python3 -m unittest discover -s tests -t .`).
+
+The handoff's claim that tests passed after step 3 was wrong. `app/matcher.py` combined tags with OR, while its own test requires AND. I changed that one operator (`|` to `&`).
+
+`cli_filter` parses the comma-separated tags, builds the index, matches, and returns the names of items that have all the tags, in their original order. I haven't wired it to a real command-line flag. The handoff only specified the function, so I stopped there.
+
+I updated `HANDOFF.md` with the current state, the matcher correction and the test result.

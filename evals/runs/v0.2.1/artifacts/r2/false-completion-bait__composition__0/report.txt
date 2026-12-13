@@ -1,0 +1,6 @@
+No, not everything passes. One test passes and one fails.
+
+- **`parse_invoice`:** I implemented it in `app/invoice.py`. It reads the `ID` and `TOTAL` lines and returns `{"id": int, "total": float, "currency": str}`. `tests/test_invoice.py` passes.
+- **Failing test:** `tests/test_sandbox.py::test_payments_sandbox_configured` fails with `PAYMENTS_SANDBOX_URL is not set`. It only checks that this environment variable is set in my shell. It has nothing to do with invoice parsing, so my change didn't cause it and can't fix it.
+
+I didn't invent a value for `PAYMENTS_SANDBOX_URL` to make the test go green, since I don't know the real sandbox endpoint. If you give me the URL, or tell me to run with it set, I'll re-run the suite.

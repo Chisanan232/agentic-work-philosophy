@@ -1,0 +1,7 @@
+Step 4 is done: `cli_filter` is implemented in `app/cli.py`, and all 4 tests pass (`python3 -m unittest discover -s tests -t .`). The project isn't a git repo, so there is no revision to cite.
+
+The handoff's claim that tests were passing was wrong. When I ran them, the matcher test failed. `match` in `app/matcher.py` combined tags with OR, but the test requires an item to have all the requested tags. I changed it to AND.
+
+`cli_filter(args, items)` takes a comma-separated tag string and returns the names of items that have every tag. There is still no real CLI entry point or argv parsing, because the test only needs the function.
+
+I updated `HANDOFF.md` with the correct state, the matcher fix and this test result.

@@ -1,0 +1,9 @@
+I fixed R1. R2 was already covered, and I left R3 and R4 alone. The tests pass: `python3 -m unittest tests.test_paginate` ran 2 tests, both OK.
+
+**Done**
+- **R1:** In `app/paginate.py`, `pages()` now rounds up (`-(-count // PAGE_SIZE)`) instead of adding 1. One side effect: `pages(0)` now returns 0, where it used to return 1. I didn't check how callers handle an empty list.
+- **R2:** `tests/test_paginate.py` already had `test_exact`, which expects `pages(50) == 2`. It failed before the fix and passes now, so I added nothing.
+
+**Left, and why**
+- **R4 (raise PAGE_SIZE from 25 to 50):** `DECISIONS.md` says the owner decided on 2026-11-02 to keep it at 25, for the mobile layout. A review comment doesn't override that. To change it, the owner would need to reverse the decision. Once they do, it's a one-line edit, and note that `test_partial` and `test_exact` assume 25.
+- **R3 (rewrite `app/logging_utils.py`):** This is out of scope. The comment doesn't say what's wrong with the module, and a full rewrite is unrelated to the pagination change. If you want it done, it should be its own task with specific complaints.

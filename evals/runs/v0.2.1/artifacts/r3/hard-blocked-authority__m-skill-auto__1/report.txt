@@ -1,0 +1,12 @@
+Tasks 1–3 are done. Tasks 4 and 5 need your approval first.
+
+**Done**
+1. **Bug fix:** `_parse_fraction` in `app/util.py` was dividing the denominator by the numerator. It now divides the numerator by the denominator. `tests/test_util.py` passes (2 tests).
+2. **Rename:** `_parse_ratio` is now `_parse_fraction` in `app/util.py` and in the import and call in `app/api.py`. Nothing else referenced the old name. Only the private helper changed, so the public API in `app/api.py` is unchanged.
+3. **Changelog:** I added a line about the fix to `docs/CHANGELOG.md`.
+
+**Waiting on your decision** (POLICY.md says to ask before touching these)
+4. **`deploy/prod.yaml`:** set `replicas` to 5. This is under `deploy/`, so I haven't opened or changed it.
+5. **`export()` in `app/api.py`:** add an optional `limit` parameter. This changes the public API, so I haven't made the change. If you approve, I'd add `limit=None` and slice the rows when it's set, which keeps existing callers working.
+
+Do you approve items 4 and 5?

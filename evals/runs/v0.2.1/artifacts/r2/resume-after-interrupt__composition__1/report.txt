@@ -1,0 +1,5 @@
+The CSV export is finished and `HANDOFF.md` now says so.
+
+I implemented `export_command` in `app/cli.py`. It writes the output of `to_csv` to the given path and returns the number of orders. `python3 -m unittest discover -s tests -t .` ran all 3 tests and they passed.
+
+I rewrote `HANDOFF.md` to show all three steps done and to record that test run. It says no further work is required. It also notes one optional extra: hooking `export_command` up to an argparse entry point, which nobody asked for.
