@@ -92,12 +92,12 @@ def run_case(case: dict, key: str, source: str, snippet_text: str) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--key-file", required=True)
-    ap.add_argument("--source", required=True, help="e.g. Chisanan232/agentic-work-philosophy@v0.2.0")
+    ap.add_argument("--source", required=True, help="e.g. Chisanan232/agentic-work-philosophy@v0.2.1")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     key = Path(args.key_file).read_text(encoding="utf-8").strip()
     ledger = ledger_from_env()
-    snippet = (Path(__file__).resolve().parents[1] / "snippets" / "agent-instructions.md").read_text(encoding="utf-8")
+    snippet = (Path(__file__).resolve().parents[1] / "evals" / "candidates" / "agent-instructions-snippet" / "SNIPPET.md").read_text(encoding="utf-8")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     for case in CASES:

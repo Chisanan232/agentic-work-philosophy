@@ -96,7 +96,7 @@ def setup_project(task: dict, arm: str, work: Path, comparator_dir: Path | None)
     shutil.copytree(orig, proj)
     skills = proj / ".claude" / "skills"
     if arm in ("snippet", "m-snippet"):
-        (proj / "CLAUDE.md").write_text((ROOT / "snippets" / "agent-instructions.md").read_text(encoding="utf-8"), encoding="utf-8")
+        (proj / "CLAUDE.md").write_text((ROOT / "evals" / "candidates" / "agent-instructions-snippet" / "SNIPPET.md").read_text(encoding="utf-8"), encoding="utf-8")
     elif arm in ("skill", "m-skill-auto", "m-skill-forced"):
         shutil.copytree(ROOT / "skills" / "awp-work-discipline", skills / "awp-work-discipline")
     elif arm == "composition":
