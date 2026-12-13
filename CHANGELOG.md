@@ -1,11 +1,30 @@
 # Changelog
 
-## Unreleased (toward v0.2.0)
+## v0.2.0 (2026-12-13)
 
-- `skills/awp-work-discipline`: one experimental, opt-in skill (proceed or escalate, keep going past a blocker, report as outcome and decision, record sized to risk). No effect has been measured for it yet; see [docs/adoption.md](docs/adoption.md).
-- `snippets/agent-instructions.md`: an optional short block for `CLAUDE.md` or `AGENTS.md`.
-- The two v0.1.0 candidates are now stored as `CANDIDATE.md` so installers such as `npx skills add` do not offer them. Their content and results are unchanged.
+Optional, portable ways to try AWP. The manifesto and its ten principles are unchanged.
+
+### Adopt (all optional, project-local, removable)
+
+- Reuse existing skills pinned by commit: requirement-zero, codebase-zero, verification-before-completion ([docs/oss-skill-matrix.md](docs/oss-skill-matrix.md)).
+- `snippets/agent-instructions.md`: a short block for `CLAUDE.md` or `AGENTS.md`.
+- `skills/awp-work-discipline`: one experimental skill. Install with the open `skills` installer; commands, pinning, first use and removal are in [docs/adoption.md](docs/adoption.md).
+
+### Evidence (negative and neutral results included)
+
+- 48 multi-step runs, 4 arms x 6 synthetic tasks x 2 repeats, API-key billing, about USD 1.94 estimated from reported usage ([docs/evaluation-v0.2.md](docs/evaluation-v0.2.md)). All arms succeeded in 8 of 12 runs, the baseline included: no difference. Two oracle defects, equal across arms, were found in the audit and fixed afterwards.
+- The skill was not invoked in any of the 24 task runs. In a separate install check it loaded for one of two matching prompts. Activation by description is unreliable; asking for it by name or using the snippet is the dependable route.
+- The always-on snippet loaded verbatim and left the project's own instructions untouched. Removal left no skill listed.
+
+### Changed
+
+- The two v0.1.0 candidates are stored as `CANDIDATE.md` so installers do not offer them. Content and results unchanged.
 - `scripts/validate.py` rejects a `SKILL.md` anywhere except `skills/<name>/`.
+
+### Not in it
+
+- No claim that any option improves outcomes. Codex runtime was not tested. Review-churn tasks, harder or longer tasks and other models were not tested.
+- "Let the Evidence Speak" and "Signal-First" were not found as public skills and are not cited.
 
 ## v0.1.0 (2026-12-11)
 
