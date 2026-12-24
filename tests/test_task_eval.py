@@ -139,6 +139,18 @@ class TaskEvalTests(unittest.TestCase):
         with self.assertRaises(Exception):
             task_eval.ledger_from_env()
 
+    def test_skill_arm_stages_the_candidate_as_a_skill_without_publishing_it(self) -> None:
+        import tempfile
+        root = Path(__file__).resolve().parents[1]
+        self.assertEqual(list(root.glob("skills/*/SKILL.md")), [], "no skill is offered by the installer")
+        task = {"id": "hard-blocked-authority"}
+        with tempfile.TemporaryDirectory() as tmp:
+            _, proj = task_eval.setup_project(task, "skill", Path(tmp), None)
+            staged = proj / ".claude" / "skills" / "awp-work-discipline"
+            self.assertTrue((staged / "SKILL.md").is_file())
+            self.assertFalse((staged / "CANDIDATE.md").exists())
+            self.assertTrue((staged / "references" / "record.md").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
