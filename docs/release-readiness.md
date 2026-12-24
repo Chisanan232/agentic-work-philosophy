@@ -16,7 +16,7 @@ Overall: **technical gates only: ready for release, with the owner's authorizati
 | Fresh-session Claude Code check of the candidate skills | PASS (one case per skill) | Claude Code 2.1.328, API-key-only auth: listed after install, invoked for matching prompts, not for a control, gone after removal; one case per skill |
 | Codex runtime check | NOT_RUN | needs separately authorized billing; no skill is shipped, so no Codex claim is made |
 | Candidate skills follow the Agent Skills spec subset | PASS | `scripts/validate.py` checks `evals/candidates/` |
-| Experimental skill `skills/awp-work-discipline` | NOT_VERIFIED (effect) | passes `scripts/validate.py` and is the only skill an installer discovers; labelled experimental; its effect on behavior has not been measured, and the evidence for it is tracked in the v0.2.0 evaluation |
+| Experimental skill `awp-work-discipline` | historical (v0.2.1 tag); moved to `evals/candidates/` in v0.2.2 | NOT_VERIFIED (effect): no benefit in any round; see [ADR 0006](adr/0006-omit-the-skill.md) |
 | Independent review of every merged change | PASS | one exact-head review per pull request; Critical and High findings fixed and re-reviewed |
 | Secrets and private data | PASS | validator secret check; reviewers grepped the whole tree for ticket keys, internal URLs and emails; the API key was read only in-process and appears in no file |
 | License and attribution | PASS | MIT, copyright holder Chisanan232; related work is linked and pinned, no third-party text copied |
