@@ -6,7 +6,7 @@ Status: proposed, 2026-12-24. Amends [ADR 0005](0005-v0.2.1-dispositions-and-ado
 
 | Item | Disposition | Reason |
 |---|---|---|
-| `awp-work-discipline` | OMIT from the shipped set (was EXPERIMENTAL) | Three evaluation rounds showed no benefit over doing nothing; no arm beat the baseline anywhere. It is discovered in every session but was chosen automatically in 0 of 24 task runs, 0 of 6 runs where it was expected and 1 or 2 of 6 held-out probe prompts, so a user who installs it does not get it unless they name it. Principle 10 says to retire what cannot show it earns its place. |
+| `awp-work-discipline` | OMIT from the shipped set (was EXPERIMENTAL) | Three evaluation rounds showed no benefit over doing nothing; no arm beat the baseline by the preregistered margin in any round. It is discovered in every session but was chosen automatically in 0 of 24 task runs, 0 of 6 runs where it was expected and 1 or 2 of 6 held-out probe prompts, so a user who installs it does not get it unless they name it. Principle 10 says to retire what cannot show it earns its place. |
 | Content, description, evidence | unchanged | The files move to `evals/candidates/awp-work-discipline/` (as `CANDIDATE.md` plus `references/record.md`) with identical content; the recorded runs are not edited and `rescore` still reproduces them. |
 | requirement-zero, codebase-zero, verification-before-completion | REUSE (unchanged) | Pinned by commit, never vendored. |
 | Manifesto, ten principles | NO_CHANGE | Byte-identical to v0.1.0. |

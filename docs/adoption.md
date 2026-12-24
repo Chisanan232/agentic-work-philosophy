@@ -40,7 +40,7 @@ Inspect the effect yourself: run the same task with and without the addition and
 
 ## What changes and what does not
 
-- A skill adds text to what the agent may read: its description is always listed, its body loads when it is used. Measured for the AWP skill over whole tasks the cost was about 3% more input tokens; the reused skills are their authors'.
+- A skill adds text to what the agent may read: its description is always listed, its body loads when it is used. Measured for the AWP skill in the first evaluation round, whole tasks used about 3% more input tokens; the reused skills are their authors'.
 - It adds no tools, no permissions and no automatic action from AWP. AWP ships no code that runs in your project.
 
 ## Remove and roll back
