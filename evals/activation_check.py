@@ -2,7 +2,7 @@
 """Fresh-session Claude Code check of the real install path: install, activation, non-activation, always-on snippet, removal.
 
 The skill is installed into a temporary project with the open `skills` installer from the given source (a released tag or a
-commit), then `claude -p` runs in that project with an isolated configuration directory and HOME so only the API key can
+commit that still contains the skill, such as the `v0.2.1` tag; the current tree offers none), then `claude -p` runs in that project with an isolated configuration directory and HOME so only the API key can
 authenticate. Each run is admitted by the dedicated v0.2.0 ledger (AWP_EVAL_LEDGER is required).
 
   activation_check.py --key-file F --source Chisanan232/agentic-work-philosophy@REF [--out FILE]

@@ -104,9 +104,9 @@ Each principle is stable. How you apply it depends on context.
 ## Using AWP
 
 - **As reading.** The principles stand alone.
-- **As agent instructions.** Optional and experimental; see [docs/adoption.md](docs/adoption.md). v0.1.0 shipped no installable skill: two candidate skills were evaluated and showed no benefit distinguishable from noise ([ADR 0002](docs/adr/0002-evaluation-outcome.md)). Some principles are already covered by existing open-source skills, and AWP points to those instead of rebuilding them; see [docs/related-work.md](docs/related-work.md).
+- **As agent instructions.** Optional; see [docs/adoption.md](docs/adoption.md). AWP ships no skill of its own: the candidate skills and an instruction snippet were evaluated and showed no benefit distinguishable from noise ([ADR 0002](docs/adr/0002-evaluation-outcome.md), [ADR 0006](docs/adr/0006-omit-the-skill.md)). Some principles are already covered by existing open-source skills, and AWP points to those instead of rebuilding them; see [docs/related-work.md](docs/related-work.md).
 - **Pinned adoption.** If you adopt AWP in an organization, pin a release or commit. A link to this file is a reference for people. It does not change what an agent does.
 
 ## Status and limits
 
-Version 0.2.1 is early. The effect of the optional skill has not been established; the evaluations and their limitations are in `docs/evaluation.md`, `docs/evaluation-v0.2.md` and `docs/evaluation-v0.2.1.md`. AWP comes from the author's practice, not from a measured general study.
+Version 0.2.2 is early. No benefit of any optional addition has been established; the evaluations and their limitations are in `docs/evaluation.md`, `docs/evaluation-v0.2.md` and `docs/evaluation-v0.2.1.md`. AWP comes from the author's practice, not from a measured general study.

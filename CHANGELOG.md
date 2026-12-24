@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.2.2 (candidate, not released)
+
+Drops AWP's own experimental skill from what the repository offers. The manifesto and its ten principles are unchanged; the evaluation evidence is unchanged. Tags `v0.1.0`, `v0.2.0` and `v0.2.1` are not moved, deleted or recreated.
+
+### Why
+
+Three evaluation rounds found no benefit from the skill, and it is chosen automatically in none of 24 task runs, none of 6 runs where it was expected and 1 or 2 of 6 held-out prompts ([ADR 0006](docs/adr/0006-omit-the-skill.md), [evaluation-v0.2.1.md](docs/evaluation-v0.2.1.md)). Principle 10: retire what cannot show it earns its place.
+
+### Changed
+
+- `awp-work-discipline` moved from `skills/` to `evals/candidates/awp-work-discipline/` (as `CANDIDATE.md`) with identical content. The installer now finds no AWP skill. `v0.2.1` still installs it.
+- The evaluation harness stages the skill from the candidate location, so recorded runs and `rescore` still work. A test checks that staging and that no skill is published.
+- README, adoption guide and manifesto status text describe the remaining optional path: read the manifesto, and reuse existing skills pinned by commit (requirement-zero, codebase-zero, verification-before-completion).
+
+### Not in it
+
+- No new evaluation and no new claim. No benefit is claimed for any option. Codex runtime was not tested.
+
 ## v0.2.1 (2026-12-13)
 
 Optional, portable ways to try AWP, after an acceptance audit of the v0.2.0 candidate. The manifesto and its ten principles are unchanged. The `v0.2.0` tag exists from before the audit; it was never released and is not moved or deleted. Use v0.2.1.

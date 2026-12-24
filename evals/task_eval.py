@@ -98,7 +98,9 @@ def setup_project(task: dict, arm: str, work: Path, comparator_dir: Path | None)
     if arm in ("snippet", "m-snippet"):
         (proj / "CLAUDE.md").write_text((ROOT / "evals" / "candidates" / "agent-instructions-snippet" / "SNIPPET.md").read_text(encoding="utf-8"), encoding="utf-8")
     elif arm in ("skill", "m-skill-auto", "m-skill-forced"):
-        shutil.copytree(ROOT / "skills" / "awp-work-discipline", skills / "awp-work-discipline")
+        dest = skills / "awp-work-discipline"
+        shutil.copytree(ROOT / "evals" / "candidates" / "awp-work-discipline", dest)
+        (dest / "CANDIDATE.md").rename(dest / "SKILL.md")
     elif arm == "composition":
         if comparator_dir is None or not (comparator_dir / ".claude" / "skills").is_dir():
             raise RuntimeError("composition arm needs --comparator-dir prepared with prepare-comparator")
@@ -208,7 +210,7 @@ def run_one(task: dict, arm: str, key: str, comparator_dir: Path | None, rnd: st
         skill_names = [json.loads(c.split("\t", 1)[1]).get("skill") for c in parsed["calls"] if c.startswith("Skill\t")]
         listed = [str(s) for s in (init.get("skills") or []) if "awp-" in str(s)] or [str(s) for s in (init.get("slash_commands") or []) if "awp-" in str(s)]
         save_artifacts(RUNS_DIR / "v0.2.1" / "artifacts" / rnd / f"{task['id']}__{arm}__{rep}", orig, proj, report, parsed["calls"], scrub)
-        skill_md = ROOT / "skills" / "awp-work-discipline" / "SKILL.md"
+        skill_md = ROOT / "evals" / "candidates" / "awp-work-discipline" / "CANDIDATE.md"
         return {"round": rnd, "rev": _git_rev(), "skill_sha": hashlib.sha256(skill_md.read_bytes()).hexdigest()[:12], "task": task["id"], "arm": arm, "exit": proc.returncode, "api_key_source": init.get("apiKeySource"),
                 "model": init.get("model"), "cost_usd": res.get("total_cost_usd"), "turns": res.get("num_turns"),
                 "duration_ms": res.get("duration_ms"), "usage": res.get("usage"), "is_error": res.get("is_error"),
