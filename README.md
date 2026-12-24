@@ -27,7 +27,7 @@ Preview what an install would add with `--list` instead of `--skill`. Remove wit
 | [MANIFESTO.md](MANIFESTO.md) | The ten principles: what, why, tradeoff, example. Readable without any skill. This is the main deliverable. |
 | [evals/](evals/README.md) | Synthetic decision scenarios (dev and holdout), a budget-guarded runner, the recorded runs, and the two evaluated candidate skills under `evals/candidates/`. |
 | [docs/related-work.md](docs/related-work.md), [ADR 0001](docs/adr/0001-scope-freeze.md), [ADR 0002](docs/adr/0002-evaluation-outcome.md) | What existing skills already cover, the scope choice, and why the evaluated skills are not in the release. |
-| [skills/](skills/awp-work-discipline/SKILL.md) | One experimental opt-in skill. No effect has been measured for it, and it is rarely chosen automatically; name it to use it. |
+| [evals/candidates/awp-work-discipline](evals/candidates/awp-work-discipline/CANDIDATE.md) | One experimental opt-in skill. No effect has been measured for it, and it is rarely chosen automatically; name it to use it. |
 | [docs/adoption.md](docs/adoption.md) | How to adopt the philosophy, pin it, and what was and was not verified. |
 | [docs/release-readiness.md](docs/release-readiness.md), [v0.2.1](docs/release-readiness-v0.2.1.md) | What has passed, what has not run, and why. |
 

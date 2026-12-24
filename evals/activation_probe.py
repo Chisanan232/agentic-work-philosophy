@@ -37,7 +37,8 @@ def _charged(r: dict) -> float:
 def variant_dir(name: str) -> tuple[Path, str]:
     """Return a directory holding SKILL.md for the variant, and the hash of its SKILL.md."""
     if name == "current":
-        return ROOT / "skills" / SKILL, hashlib.sha256((ROOT / "skills" / SKILL / "SKILL.md").read_bytes()).hexdigest()[:12]
+        src = ROOT / "evals" / "candidates" / SKILL
+        return src, hashlib.sha256((src / "CANDIDATE.md").read_bytes()).hexdigest()[:12]
     src = ROOT / "evals" / "activation" / "variants" / name / SKILL
     return src, hashlib.sha256((src / "CANDIDATE.md").read_bytes()).hexdigest()[:12]
 

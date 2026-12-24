@@ -16,7 +16,7 @@ Everything is optional and project-local by default. Nothing needs Jira, a parti
 |---|---|---|---|
 | A. Read the manifesto | [MANIFESTO.md](../MANIFESTO.md) | stable | all |
 | B. Reuse existing skills | requirement-zero, codebase-zero, verification-before-completion at pinned commits ([oss-skill-matrix.md](oss-skill-matrix.md)) | maintained by their authors; no benefit measured here either | 2, 5, 10 |
-| C. Experimental skill | [skills/awp-work-discipline](../skills/awp-work-discipline/SKILL.md): proceed or escalate, continue past a blocker, report outcome and decision, size the record | experimental; no benefit measured; rarely loads by itself | 5, 6, 7, 8 |
+| C. Experimental skill | [evals/candidates/awp-work-discipline](../evals/candidates/awp-work-discipline/CANDIDATE.md): proceed or escalate, continue past a blocker, report outcome and decision, size the record | experimental; no benefit measured; rarely loads by itself | 5, 6, 7, 8 |
 
 You can take any subset. An earlier plan also offered a short instruction snippet for `CLAUDE.md`; it was left out after a harder evaluation gave it an adverse verdict and nothing showed a benefit ([ADR 0005](adr/0005-v0.2.1-dispositions-and-adoption-design.md)). It remains under `evals/candidates/agent-instructions-snippet/` and is not offered by the installer.
 
